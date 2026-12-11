@@ -2,7 +2,11 @@
 
 ## Estado atual (2026-12-11)
 
-Etapas 1 (fundação) e 2 (MVP com dados de demonstração) **concluídas e verificadas localmente**. Nada foi commitado, publicado nem implantado.
+Etapas 1 (fundação) e 2 (MVP com dados de demonstração) **concluídas e verificadas localmente**.
+
+- Código versionado em Git: commit inicial `71fe47d` no branch `master`, autorizado pelo proprietário.
+- Repositório no GitHub: https://github.com/ARIELLO24/vectra-hub (**privado**), criado e enviado com autorização do proprietário em 2026-12-11.
+- **Sem deploy:** o site não está publicado em nenhum lugar.
 
 ### Feito
 
@@ -42,7 +46,7 @@ Inspeção visual feita com screenshots em 1440, 768 e 375 px. Ajustes aplicados
 
 ## Próximos passos
 
-1. Proprietário: revisar os textos de `/updates`, confirmar o place público e autorizar o primeiro commit.
+1. Proprietário: revisar os textos de `/updates`, confirmar se o place é público e decidir se o repositório passa a ser público (portfólio) e onde fazer o deploy.
 2. Etapa 4: Supabase (migrações `players`, `seasons`, `player_stats`, `updates`, `admin_roles`), RLS e admin protegido no servidor.
 3. Etapa 5: confirmar os endpoints Open Cloud na documentação oficial, criar uma chave **só leitura** (feita pelo proprietário, guardada em `.env.local`) e implementar o job de sincronização idempotente.
 4. Etapa 6: histórico global e temporadas. O histórico global depende de uma mudança no jogo, com aprovação separada.

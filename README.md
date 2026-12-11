@@ -1,0 +1,74 @@
+# Vectra Hub
+
+Site oficial do **VECTRA**, FPS tático por rodadas no Roblox: ranking, perfis de jogadores e atualizações.
+
+> **Estado:** MVP com **dados de demonstração**. Todos os jogadores e estatísticas exibidos são fictícios e
+> aparecem rotulados assim na interface. A integração com os dados reais do jogo ainda não foi feita
+> (ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+
+## Stack
+
+Next.js 16 (App Router, Cache Components) · TypeScript estrito · Tailwind CSS 4 · Zod · Vitest · Playwright.
+
+## Rodando localmente
+
+Requisitos: Node.js 22+ e npm.
+
+```bash
+npm install
+cp .env.example .env.local   # opcional: os padrões já usam o mock
+npm run dev                  # http://localhost:3000
+```
+
+## Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` / `npm start` | Build e servidor de produção |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Gera os tipos de rota e roda `tsc --noEmit` |
+| `npm run test` | Testes unitários (Vitest) |
+| `npm run test:e2e` | Testes E2E (Playwright). **Rode `npm run build` antes.** Sobe dois servidores (3100 normal, 3101 com erro simulado). Na primeira vez: `npx playwright install chromium` |
+| `npm run check` | lint + typecheck + unitários + build |
+
+## Configuração
+
+Veja `.env.example`. Principais variáveis:
+
+- `VECTRA_DATA_SOURCE`: `mock` (padrão). `opencloud` ainda não existe e falha de propósito, para nunca misturar dado fictício com real.
+- `VECTRA_MOCK_SCENARIO`: `normal`, `empty` ou `error`, para ver os estados vazio e de erro.
+- `NEXT_PUBLIC_SITE_URL`: URL pública, usada nos metadados.
+
+Segredos (como a futura chave Open Cloud) ficam **só** em `.env.local` ou nas variáveis do servidor de deploy, sem prefixo `NEXT_PUBLIC_`.
+
+## Estrutura
+
+```text
+src/
+  app/                 rotas (/, /leaderboard, /players/[id], /updates, /api/*)
+  components/ui/       primitivos (botões, estados, títulos)
+  components/vectra/   identidade (header, footer, avatar, elo, aviso de demo)
+  features/            lógica e componentes por domínio (leaderboard, players, updates, home)
+  lib/data/            contrato do provedor, mock, consultas com cache
+  lib/game/rules.ts    regras espelhadas do jogo (nível, elos, XP)
+  lib/validation/      schemas Zod
+  content/             conteúdo editorial (temporada, modos, atualizações)
+  mocks/fixtures.ts    gerador determinístico de dados de demonstração
+tests/unit, tests/e2e
+docs/                  ARCHITECTURE, DECISIONS, PROGRESS
+```
+
+## Editando conteúdo
+
+- **Atualizações:** `src/content/updates.ts` (`published: false` esconde uma atualização).
+- **Temporada e modos:** `src/content/site.ts`.
+- **Cor de destaque:** `--accent` em `src/app/globals.css`.
+
+## Limitações
+
+Veja [docs/PROGRESS.md](docs/PROGRESS.md#limitações-conhecidas).
+
+## Créditos
+
+Jogo e artes: equipe VECTRA. Roblox é uma marca da Roblox Corporation; este projeto não tem vínculo com ela.

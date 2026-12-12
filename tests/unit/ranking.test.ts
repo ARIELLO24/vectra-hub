@@ -29,13 +29,13 @@ const UPDATED = "2026-12-10T00:00:00.000Z";
 describe("rankPlayers", () => {
   it("ordena por pontos e desempata por vitórias e depois por id (ordem estável)", () => {
     const players = [
-      player(30, "C", { pvp: 500, wins: 2 }),
+      player(5, "C", { pvp: 500, wins: 2 }), // menor id, menos vitórias
       player(10, "A", { pvp: 500, wins: 5 }),
       player(20, "B", { pvp: 500, wins: 5 }),
       player(40, "D", { pvp: 900, wins: 0 }),
     ];
     const ids = rankPlayers(players, "pvp").map((e) => e.robloxUserId);
-    expect(ids).toEqual([40, 10, 20, 30]);
+    expect(ids).toEqual([40, 10, 20, 5]);
     // A ordem de entrada não muda o resultado.
     expect(rankPlayers([...players].reverse(), "pvp").map((e) => e.robloxUserId)).toEqual(ids);
   });

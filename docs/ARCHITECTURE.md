@@ -43,6 +43,38 @@ O projeto usa `cacheComponents: true` (padrão do Next 16). Na prática:
 
 O perfil do jogo (`DataConfig.Profile`) contém carteira, inventário, compras/recibos, configurações, missões e trava de sessão. **Nada disso entra no site.** `PublicPlayer` é uma lista explícita de campos públicos: estatísticas, XP, ranque, histórico das últimas 10 partidas, nome e avatar. Há testes unitários e E2E que garantem que esses campos não aparecem.
 
+## Banco de dados (etapa 4)
+
+Migrações em `supabase/migrations/`, testadas localmente com PGlite (PostgreSQL em WebAssembly) em `tests/db`. **Nenhuma foi aplicada em banco remoto.**
+
+| Tabela | Conteúdo | Quem escreve |
+|---|---|---|
+| `players` | id do Roblox, nome, @usuário, avatar, XP total | sincronização (`service_role`) |
+| `seasons` | temporadas (no máximo uma ativa) | sincronização / SQL |
+| `player_stats` | estatísticas por jogador × temporada × tipo (`pvp`, `bots`), pontos = XP de partida | sincronização |
+| `ranked_stats` | pontos do Competitivo por jogador × temporada | sincronização |
+| `updates` | changelog com estado `draft`/`published` | admin, via `/admin` |
+| `admin_roles` | quem é admin (`auth.users`) | só o proprietário, via SQL |
+
+- **RLS:** os dados do jogo têm leitura pública e nenhuma escrita pelo site. Em `updates`, o público vê só as publicadas; o admin vê e edita tudo. Em `admin_roles`, cada usuário vê só a própria linha e ninguém escreve pelo site. A autorização usa `private.is_admin()` (`security definer`, `search_path` vazio, schema não exposto).
+- **Ranking:** `public.leaderboard(board, season, query, limit, offset)`, com `security invoker`. Faz ordenação estável, calcula a posição antes da busca, busca sem acento (`%`/`_` são texto literal) e limita a página a 100.
+- **Adiado de propósito** (sem fonte de dados hoje): `matches`/`match_participants`, porque o jogo não gera ID de partida nem registro global, e `achievements`. Entram na etapa 6.
+
+## Painel administrativo (etapa 4)
+
+```text
+/admin/login ──(Server Action sendMagicLink: Zod + limite de tentativas + shouldCreateUser:false)──► Supabase Auth
+e-mail ──► /auth/confirm (verifyOtp token_hash) ──► cookie de sessão ──► /admin
+/admin/* ──► AdminGate (connection + getClaims + admin_roles) ──► páginas
+Server Actions ──► requireAdmin() + Zod ──► Supabase (RLS confere de novo) ──► updateTag("updates")
+```
+
+- **Três barreiras independentes:** a página (`AdminGate`), a ação (`requireAdmin`) e o banco (RLS). Esconder botão não é autorização.
+- O `src/proxy.ts` só renova a sessão (padrão do `@supabase/ssr`). Ele não autoriza nada.
+- Sem Supabase configurado, o painel falha fechado: mostra "não configurado", sem formulários.
+- `/updates` lê do arquivo (`VECTRA_CONTENT_SOURCE=file`, padrão) ou do banco (`supabase`). Se o banco falhar, aparece estado de erro; nunca há fallback silencioso para o arquivo.
+- Configuração passo a passo: [ADMIN_SETUP.md](ADMIN_SETUP.md).
+
 ## Integração Roblox (etapa 5, planejada)
 
 Fatos verificados no repositório do jogo:

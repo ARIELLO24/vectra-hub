@@ -1,22 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublishedUpdates, getUpdate } from "@/content/updates";
+import { findPublishedUpdate, listPublishedUpdates } from "@/lib/content/updates";
 import { formatDay } from "@/lib/format";
 
-// Conteúdo estático: todas as atualizações publicadas são pré-renderizadas no build.
-export function generateStaticParams() {
-  return getPublishedUpdates().map((u) => ({ slug: u.slug }));
+// Atualizações publicadas no momento do build são pré-renderizadas; novas (publicadas no /admin)
+// renderizam na primeira visita. Com Cache Components a lista não pode ser vazia: sem nenhuma
+// publicada, usa um placeholder que cai no notFound() (padrão da documentação do Next).
+const PLACEHOLDER_SLUG = "__placeholder__";
+
+export async function generateStaticParams() {
+  const updates = await listPublishedUpdates().catch(() => []);
+  return updates.length > 0 ? updates.map((u) => ({ slug: u.slug })) : [{ slug: PLACEHOLDER_SLUG }];
 }
 
 export async function generateMetadata(props: PageProps<"/updates/[slug]">): Promise<Metadata> {
-  const update = getUpdate((await props.params).slug);
+  const update = await findPublishedUpdate((await props.params).slug);
   if (!update) return { title: "Atualização não encontrada", robots: { index: false } };
   return { title: update.title, description: update.summary };
 }
 
 export default async function UpdatePage(props: PageProps<"/updates/[slug]">) {
-  const update = getUpdate((await props.params).slug);
+  const update = await findPublishedUpdate((await props.params).slug);
   if (!update) notFound();
 
   return (

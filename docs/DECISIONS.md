@@ -26,3 +26,21 @@ Formato: data · decisão · motivo · alternativas descartadas.
 13. **Contraste WCAG calculado** (não estimado): sobre o fundo, `fg` 16.5, `fg-muted` 8.0, `fg-subtle` 5.8, `accent` 7.7. Pior caso: `fg-subtle` sobre `surface-2`, 5.0. O `--fg-subtle` original (#7d848d, 4.38) foi clareado para passar AA.
 14. **Cabeçalhos de segurança** (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`) e `poweredByHeader: false`.
 15. **`turbopack.root` explícito.** Existe um `package-lock.json` em `C:\Users\ariel` que fazia o Next inferir a raiz errada. O arquivo não foi alterado.
+
+## 2026-12-12 · Etapa 4 (banco e admin)
+
+Decisões do proprietário: banco **só local** por enquanto (nada remoto), login do admin por **link no e-mail** e admin restrito a **atualizações**.
+
+16. **PGlite para testar as migrações.** A máquina não tem Docker nem PostgreSQL. O PGlite roda o PostgreSQL real em WebAssembly via npm, e os testes conferem restrições, RLS por papel (`anon`, `authenticated`, `service_role`) e o ranking. Um "shim" (`tests/db/supabase-shim.sql`) imita só o que o Supabase fornece (roles, `auth.users`, `auth.uid()`). Limitação: o PGlite é PostgreSQL 19 e o Supabase é anterior; o SQL evita recursos novos.
+17. **Teste de mutação nos testes críticos.** Quebrei de propósito a política de leitura e o desempate do ranking para ver se os testes falhavam. O RLS falhou como devia. O desempate **não** falhou: os dados de teste eram fracos (menos vitórias coincidia com id maior). Corrigi os dados, no SQL e no TypeScript, e agora as duas mutações são detectadas.
+18. **Ranking no SQL replica a regra do TypeScript** (mesma ordem, posição antes da busca). As duas implementações têm testes com os mesmos casos de desempate.
+19. **`strpos` em vez de `LIKE` na busca**, para que `%` e `_` digitados sejam texto literal. Normalização de acento com `translate()`, sem depender da extensão `unaccent`.
+20. **`private.is_admin()` com `security definer` e `search_path` vazio**, em schema não exposto pela API. Políticas usam `(select private.is_admin())` para avaliar uma vez por consulta.
+21. **`admin_roles` sem escrita pelo site.** Promover alguém a admin exige SQL como `postgres`. O teste garante que um usuário logado não consegue se promover.
+22. **Login sem enumeração:** a resposta é a mesma exista o e-mail ou não. `shouldCreateUser: false` impede que o login crie contas. Limite de tentativas por IP e por e-mail em memória (vale por instância; o Supabase também limita a 1 link por minuto).
+23. **`getClaims()` para autorizar no servidor**, nunca `getSession()` (recomendação do Supabase: `getSession` não revalida o token).
+24. **Gate do admin com `connection()`.** O primeiro build mostrou `/admin` como página estática, porque sem Supabase o gate não lia cookies e o Next pré-renderizou a resposta. Com `connection()`, a barreira sempre roda por requisição.
+25. **Redirecionamento pós-login só para `/admin...`** (`safeAdminRedirect`), testado contra `//evil.com`, `https://`, `/\`, `@` e afins.
+26. **`generateStaticParams` com placeholder** quando não há atualização publicada. Com Cache Components, lista vazia quebra o build; o placeholder cai no `notFound()` (padrão da documentação do Next).
+27. **Tabelas `matches` e `achievements` adiadas.** O jogo não gera ID de partida nem tem catálogo de conquistas exportável; criar tabelas sem fonte de dados seria esqueleto vazio.
+28. **npm: não usar `npm install <pacote>` isolado neste projeto.** Duas vezes o npm (bug #4828) apagou do lockfile os bindings opcionais do rolldown, que o Vitest 5 usa. A correção que funcionou foi `rm -rf node_modules package-lock.json && npm install`. Para adicionar dependências, edite o `package.json` e regenere o lockfile, ou confira depois com `grep -c "node_modules/@rolldown/binding-" package-lock.json` (deve dar 16).

@@ -1,52 +1,61 @@
 # Progresso — Vectra Hub
 
-## Estado atual (2026-12-11)
+## Estado atual (2026-12-12)
 
-Etapas 1 (fundação) e 2 (MVP com dados de demonstração) **concluídas e verificadas localmente**.
+| Etapa | Estado |
+|---|---|
+| 1. Fundação | concluída |
+| 2. MVP com dados de demonstração | concluída |
+| 3. (roadmap do harness: MVP de páginas) | concluída junto com a 2 |
+| 4. Backend: migrações, consultas, admin, testes | **concluída localmente.** Nada aplicado em banco remoto |
+| 5. Integração Roblox | não iniciada |
 
-- Código versionado em Git: commit inicial `71fe47d` no branch `master`, autorizado pelo proprietário.
-- Repositório no GitHub: https://github.com/ARIELLO24/vectra-hub (**privado**), criado e enviado com autorização do proprietário em 2026-12-11.
-- **Sem deploy:** o site não está publicado em nenhum lugar.
+- Repositório: https://github.com/ARIELLO24/vectra-hub (**privado**). Commit inicial `71fe47d`, autorizado pelo proprietário.
+- **Sem deploy.** O site não está publicado em lugar nenhum.
 
-### Feito
+## Etapa 4: o que foi feito
 
-- Scaffold Next.js 16.5.1 (App Router, TypeScript estrito, Tailwind 4, Cache Components), Zod 4, Vitest 5, Playwright 1.66.
-- Design tokens (grafite + laranja configurável em `--accent`), layout, cabeçalho, menu mobile acessível, rodapé, skip link e aviso fixo "Dados de demonstração".
-- Páginas: `/` (hero, números, top 5, modos, novidades, CTA), `/leaderboard` (3 abas, busca, paginação), `/players/[id]` (nível, PvP × bots, competitivo, armas, últimas 10 partidas), `/updates` e `/updates/[slug]`.
-- Estados de carregamento (skeleton via Suspense), vazio, erro (`error.tsx` com "Tentar de novo") e não encontrado.
-- API de leitura: `GET /api/leaderboard` e `GET /api/players/[id]`.
-- Contrato `VectraDataProvider` + `MockProvider` com cenários `normal`, `empty` e `error`.
-- Regras do jogo espelhadas e testadas (nível, elos, XP).
-- Cabeçalhos de segurança; nenhuma variável de servidor no bundle do cliente (verificado com `grep` em `.next/static`: 0 ocorrências).
+- **Migrações** (`supabase/migrations/`): `players`, `seasons`, `player_stats` (pvp/bots), `ranked_stats`, `updates` e `admin_roles`, com chaves estrangeiras, restrições, índices e `updated_at` automático.
+- **RLS:** dados do jogo com leitura pública e sem escrita pelo site; em `updates`, o público vê só as publicadas e o admin faz o CRUD; `admin_roles` só pode ser lida pela própria pessoa.
+- **Ranking no servidor:** função `public.leaderboard()` com ordem estável, busca sem acento e paginação.
+- **Login do admin** por link no e-mail (Supabase Auth, PKCE com `token_hash`), sem criar contas e sem revelar quais e-mails existem, com limite de tentativas.
+- **`/admin`:** lista de atualizações, criar, editar, publicar/despublicar e remover. Autorização em três camadas: página, Server Action e RLS.
+- **`/updates`** pode ler do banco (`VECTRA_CONTENT_SOURCE=supabase`), com cache invalidado ao publicar.
+- **Seed** (`supabase/seed.sql`): Temporada 1 e as 4 atualizações como rascunho.
+- **Guia de configuração:** [ADMIN_SETUP.md](ADMIN_SETUP.md).
 
-### Verificação (resultados reais desta sessão)
+## Verificação (resultados reais, 2026-12-12)
 
 | Comando | Resultado |
 |---|---|
 | `npm run lint` | 0 problemas |
 | `npm run typecheck` | 0 erros |
-| `npm run test` (Vitest) | 39/39 passaram |
-| `npm run build` | sucesso; `/` e `/updates/*` estáticos, `/leaderboard` e `/players/[id]` com prerender parcial |
-| `npx playwright test` | 45 passaram, 2 pulados por design (skip link só no desktop, menu mobile só no mobile), 0 falharam |
-| `--repeat-each=3` nos testes de "não encontrado" | 18/18 |
+| `npm run test` | **97/97** (7 arquivos: 3 de banco com PGlite, 4 unitários) |
+| `npm run build` | sucesso; `/admin` e `/admin/updates/*` renderizados por requisição |
+| `npx playwright test` | **57 passaram**, 2 pulados por design, 0 falharam |
+| Variáveis de servidor no bundle do cliente (`grep` em `.next/static`) | 0 ocorrências |
 
-Os E2E rodam em 1440 px e 360 px e cobrem: navegação, CTA, abas, busca sem acento, estado vazio, paginação, parâmetros inválidos, perfil, 404 de perfil e de atualização, menu mobile (abrir, Esc, navegar), skip link, `prefers-reduced-motion`, ausência de rolagem horizontal, ausência de erros de console, campos públicos da API e estado de erro (servidor com `VECTRA_MOCK_SCENARIO=error`).
+Testes de banco: 8 de esquema, 11 de RLS (visitante, logado sem permissão, admin, service_role) e 6 de ranking.
 
-Inspeção visual feita com screenshots em 1440, 768 e 375 px. Ajustes aplicados: números da home em 2 colunas no mobile, paginação compacta no mobile, data das partidas sem corte e alinhamento do placar.
+Teste de mutação: quebrar a política de leitura derruba 3 testes; tirar o desempate por vitórias derruba os testes de ranking, no SQL e no TypeScript.
 
-**Não medido:** Lighthouse (não está instalado neste ambiente), leitor de tela real e navegadores além do Chromium.
+### O que NÃO foi verificado
 
-### Limitações conhecidas
+- **Nada rodou contra um Supabase real.** O login por e-mail, o `verifyOtp`, os cookies de sessão e as Server Actions com usuário logado não foram exercitados de ponta a ponta. Sem projeto Supabase, os E2E cobrem só o estado "não configurado".
+- Diferenças entre o PostgreSQL 19 (PGlite) e a versão do Supabase só aparecem na primeira aplicação real.
+- Lighthouse e leitor de tela continuam não medidos.
 
-- **Todos os jogadores e estatísticas são fictícios** e aparecem rotulados como demonstração.
+## Limitações conhecidas
+
+- Todos os jogadores e estatísticas do site continuam fictícios e rotulados. As tabelas do jogo existem, mas nada as alimenta até a etapa 5.
 - Rotas dinâmicas podem responder HTTP 200 com `noindex` em vez de 404 (ver ARCHITECTURE.md).
-- Os textos de `/updates` foram escritos a partir dos commits do jogo e **precisam de revisão do proprietário** antes do deploy.
-- O link "Jogar no Roblox" aponta para o place `112185920234035`. **Falta confirmar se o jogo está público.**
-- O ranking Competitivo não tem OrderedDataStore no jogo. Com dados reais, ele vai precisar da sincronização com banco.
+- O limite de tentativas do login vale por instância do servidor.
+- `NEXT_PUBLIC_SUPABASE_*` entram no build: defina-as antes de `npm run build`.
+- Os textos de `/updates` ainda **precisam de revisão do proprietário**.
+- Falta confirmar se o place `112185920234035` é público.
 
 ## Próximos passos
 
-1. Proprietário: revisar os textos de `/updates`, confirmar se o place é público e decidir se o repositório passa a ser público (portfólio) e onde fazer o deploy.
-2. Etapa 4: Supabase (migrações `players`, `seasons`, `player_stats`, `updates`, `admin_roles`), RLS e admin protegido no servidor.
-3. Etapa 5: confirmar os endpoints Open Cloud na documentação oficial, criar uma chave **só leitura** (feita pelo proprietário, guardada em `.env.local`) e implementar o job de sincronização idempotente.
-4. Etapa 6: histórico global e temporadas. O histórico global depende de uma mudança no jogo, com aprovação separada.
+1. **Proprietário:** decidir quando criar o projeto Supabase e autorizar a aplicação das migrações (ver ADMIN_SETUP.md). Depois disso, testar o login e o CRUD de ponta a ponta.
+2. **Etapa 5:** confirmar os endpoints Open Cloud na documentação oficial, criar uma chave só leitura (feita pelo proprietário, em `.env.local`) e implementar a sincronização idempotente com `service_role` para `players`, `player_stats` e `ranked_stats`, além do provedor de dados que lê do banco.
+3. Revisar os textos de `/updates`, decidir a visibilidade do repositório e escolher onde publicar o site.

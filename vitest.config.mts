@@ -10,7 +10,10 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["tests/unit/**/*.test.ts"],
+    include: ["tests/unit/**/*.test.ts", "tests/db/**/*.test.ts"],
     environment: "node",
+    // Os testes de banco sobem um PostgreSQL (PGlite/WASM) por arquivo.
+    testTimeout: 20_000,
+    hookTimeout: 60_000,
   },
 });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getPublishedUpdates } from "@/content/updates";
-import { UpdateList } from "@/features/updates/update-list";
+import { Suspense } from "react";
+import { PublishedUpdates, UpdateListSkeleton } from "@/features/updates/published-updates";
 
 export const metadata: Metadata = {
   title: "Atualizações",
@@ -14,7 +14,9 @@ export default function UpdatesPage() {
       <SectionHeading eyebrow="Changelog" title="Atualizações" as="h1">
         O que mudou no VECTRA, da mais recente para a mais antiga.
       </SectionHeading>
-      <UpdateList updates={getPublishedUpdates()} />
+      <Suspense fallback={<UpdateListSkeleton rows={4} />}>
+        <PublishedUpdates />
+      </Suspense>
     </div>
   );
 }

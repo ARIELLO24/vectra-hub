@@ -1,13 +1,17 @@
 // Atualizações publicadas no site.
 // Conteúdo escrito a partir do histórico real de commits do repositório do jogo (ARIELLO24/Vectra).
 // REVISÃO PENDENTE: o proprietário deve aprovar o texto antes do deploy público (docs/PROGRESS.md).
-// Quando houver banco (etapa 4), esta lista migra para a tabela `updates` com estado de publicação.
+// Fonte "file" (padrão). Com VECTRA_CONTENT_SOURCE=supabase, as atualizações vêm da tabela `updates`
+// (editadas no /admin) e este arquivo deixa de ser usado. Ver src/lib/content/updates.ts.
+
+export const UPDATE_TAGS = ["Mapa", "Armas", "Sistema", "Temporada"] as const;
+export type UpdateTag = (typeof UPDATE_TAGS)[number];
 
 export interface Update {
   slug: string;
   title: string;
   date: string; // AAAA-MM-DD
-  tag: "Mapa" | "Armas" | "Sistema" | "Temporada";
+  tag: UpdateTag;
   summary: string;
   body: string[];
   published: boolean;
@@ -65,12 +69,8 @@ const ALL_UPDATES: Update[] = [
 ];
 
 /** Só atualizações publicadas, da mais nova para a mais antiga (empate: slug, para ordem estável). */
-export function getPublishedUpdates(): Update[] {
+export function getFileUpdates(): Update[] {
   return ALL_UPDATES.filter((u) => u.published).sort(
     (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
   );
-}
-
-export function getUpdate(slug: string): Update | null {
-  return getPublishedUpdates().find((u) => u.slug === slug) ?? null;
 }

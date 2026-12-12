@@ -4,15 +4,12 @@ import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CURRENT_SEASON, GAME_MODES, ROBLOX_GAME_URL } from "@/content/site";
-import { getPublishedUpdates } from "@/content/updates";
 import { OverviewStats, OverviewStatsSkeleton } from "@/features/home/overview-stats";
 import { TopPlayers, TopPlayersSkeleton } from "@/features/leaderboard/components/top-players";
-import { UpdateList } from "@/features/updates/update-list";
+import { PublishedUpdates, UpdateListSkeleton } from "@/features/updates/published-updates";
 import { formatDate } from "@/lib/format";
 
 export default function HomePage() {
-  const updates = getPublishedUpdates().slice(0, 3);
-
   return (
     <>
       {/* Hero */}
@@ -127,7 +124,9 @@ export default function HomePage() {
             </Link>
           }
         />
-        <UpdateList updates={updates} />
+        <Suspense fallback={<UpdateListSkeleton />}>
+          <PublishedUpdates limit={3} />
+        </Suspense>
       </section>
 
       {/* Chamada final */}

@@ -40,7 +40,7 @@ Veja `.env.example`. Principais variáveis:
 - `VECTRA_DATA_SOURCE`: `mock` (padrão, demonstração) ou `supabase` (dados do jogo sincronizados). Nunca há fallback entre as duas.
 - `VECTRA_MOCK_SCENARIO`: `normal`, `empty` ou `error`, para ver os estados vazio e de erro.
 - `NEXT_PUBLIC_SITE_URL`: URL pública, usada nos metadados e no link de login.
-- `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: ativam o banco e o `/admin`. Vazias, o painel mostra "não configurado". Passo a passo em [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md).
+- `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` (só servidor, lidas em tempo de execução): ativam o banco e o `/admin`. Vazias, o painel mostra "não configurado". Passo a passo em [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md).
 - `VECTRA_CONTENT_SOURCE`: `file` (padrão) ou `supabase`, para as atualizações.
 
 Segredos (como a futura chave Open Cloud) ficam **só** em `.env.local` ou nas variáveis do servidor de deploy, sem prefixo `NEXT_PUBLIC_`.

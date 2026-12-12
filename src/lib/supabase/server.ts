@@ -6,7 +6,7 @@ import { getSupabaseConfig } from "./config";
 
 export class SupabaseNotConfiguredError extends Error {
   constructor() {
-    super("Supabase não configurado (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).");
+    super("Supabase não configurado (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY).");
     this.name = "SupabaseNotConfiguredError";
   }
 }

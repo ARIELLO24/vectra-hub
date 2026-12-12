@@ -23,7 +23,7 @@ export function getSyncConfig(): SyncConfig | null {
   const parsed = syncConfigSchema.safeParse({
     apiKey: process.env.ROBLOX_OPEN_CLOUD_API_KEY,
     universeId: process.env.ROBLOX_UNIVERSE_ID || "10777901150",
-    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    supabaseUrl: process.env.SUPABASE_URL,
     serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
     secret: process.env.SYNC_SECRET,
     topPerBoard: process.env.SYNC_TOP_PER_BOARD || 50,

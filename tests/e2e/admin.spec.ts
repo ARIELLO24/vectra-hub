@@ -28,3 +28,8 @@ test.describe("painel admin sem Supabase", () => {
     await expect(page).toHaveURL(/\/admin\/login\?error=link$/);
   });
 });
+
+test("/auth/confirm com ?code= (e-mail padrão do Supabase) também cai no login quando inválido", async ({ page }) => {
+  await page.goto("/auth/confirm?code=codigo-invalido");
+  await expect(page).toHaveURL(/\/admin\/login\?error=link$/);
+});

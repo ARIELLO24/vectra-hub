@@ -41,7 +41,8 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
   const { error } = await supabase.auth.signInWithOtp({
     email: email.data,
     // shouldCreateUser: false — o login não cria contas; só quem já existe recebe o link.
-    options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl()}/auth/confirm?next=/admin` },
+    // Sem query string: precisa bater exatamente com a Redirect URL liberada no painel do Supabase.
+    options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl()}/auth/confirm` },
   });
   if (error) console.warn("[admin] signInWithOtp falhou:", error.status ?? "sem status"); // sem e-mail no log
 

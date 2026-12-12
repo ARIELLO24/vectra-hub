@@ -30,12 +30,11 @@ Todas as migrações foram testadas localmente com PGlite (`npm run test`, pasta
 1. Em **Authentication → URL Configuration**:
    - **Site URL**: a URL pública do site (ou `http://localhost:3000` em desenvolvimento).
    - **Redirect URLs**: adicione `<SITE_URL>/auth/confirm`.
-2. Em **Authentication → Email Templates → Magic Link**, troque o link do template por:
+2. **Modelo do e-mail: não é preciso mudar.** No plano gratuito o Supabase não deixa editar os modelos sem SMTP próprio, e o site funciona com o e-mail padrão: o link passa por `/auth/v1/verify` e volta para `/auth/confirm?code=...`, que troca o código pela sessão (`exchangeCodeForSession`, fluxo PKCE). Se um dia houver SMTP próprio, também funciona o modelo com `token_hash`:
    ```html
-   <h2>Entrar no painel do Vectra Hub</h2>
    <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/admin">Entrar</a></p>
    ```
-   Esse é o fluxo PKCE com `token_hash` da documentação do Supabase. A rota `src/app/auth/confirm/route.ts` chama `verifyOtp` e cria a sessão em cookie.
+   O e-mail padrão do Supabase só entrega para membros da organização e manda poucos e-mails por hora; para testes do proprietário isso basta.
 3. O site pede o link com `shouldCreateUser: false`, então **o login não cria contas**. Crie o usuário admin em **Authentication → Users → Add user** (convite por e-mail).
 
 ## 4. Dar permissão de admin
@@ -54,13 +53,13 @@ Para revogar: `delete from public.admin_roles where user_id = '<uuid>';`
 Em `.env.local` (desenvolvimento) e no provedor de deploy:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://<projeto>.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>
+SUPABASE_URL=https://<projeto>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=<publishable key>
 NEXT_PUBLIC_SITE_URL=https://<site>
 VECTRA_CONTENT_SOURCE=supabase   # /updates passa a ler do banco
 ```
 
-As variáveis `NEXT_PUBLIC_*` entram no build. **Defina-as antes de `npm run build`.**
+As variáveis do Supabase são lidas pelo servidor em tempo de execução: basta reiniciar o servidor depois de mudá-las. `VECTRA_CONTENT_SOURCE` afeta o que é pré-renderizado, então defina antes do build.
 
 ## 6. Conferir
 

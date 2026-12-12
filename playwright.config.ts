@@ -42,13 +42,14 @@ export default defineConfig({
       command: `npx next start -p ${PORT}`,
       url: `http://localhost:${PORT}`,
       reuseExistingServer: !process.env.CI,
-      env: { VECTRA_DATA_SOURCE: "mock", VECTRA_MOCK_SCENARIO: "normal" },
+      // Supabase vazio de propósito: os testes cobrem o painel "não configurado" mesmo com .env.local.
+      env: { VECTRA_DATA_SOURCE: "mock", VECTRA_MOCK_SCENARIO: "normal", SUPABASE_URL: "", SUPABASE_PUBLISHABLE_KEY: "" },
     },
     {
       command: `npx next start -p ${ERROR_PORT}`,
       url: `http://localhost:${ERROR_PORT}`,
       reuseExistingServer: !process.env.CI,
-      env: { VECTRA_DATA_SOURCE: "mock", VECTRA_MOCK_SCENARIO: "error" },
+      env: { VECTRA_DATA_SOURCE: "mock", VECTRA_MOCK_SCENARIO: "error", SUPABASE_URL: "", SUPABASE_PUBLISHABLE_KEY: "" },
     },
   ],
 });

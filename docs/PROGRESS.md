@@ -19,10 +19,14 @@
 - Conferido no banco real, só com consultas de leitura (`--read-only`): 7 tabelas, todas com RLS; 9 políticas; `leaderboard()` antiga removida; `sync_upsert_players` executável só por `service_role` (não por `anon` nem `authenticated`); `anon` sem acesso a `admin_roles` e `sync_runs`; `authenticated` sem `update` em `players`.
 - `supabase db advisors --level info`: 0 avisos de nível warn/error; 5 itens informativos. `sync_runs` sem política é intencional (só `service_role`). FK `updates.created_by` sem índice: irrelevante no volume atual. 3 índices "não usados": banco vazio.
 - 2026-12-12, com autorização: `supabase/seed.sql` aplicado. Temporada T1 ativa; as 4 atualizações estão como **rascunho**.
-- `.env.local` (fora do Git) criado com a URL e a publishable key; `VECTRA_CONTENT_SOURCE=file` e `VECTRA_DATA_SOURCE=mock` até haver conteúdo publicado e jogadores sincronizados.
+- `.env.local` (fora do Git) criado com `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (lidas pelo servidor em runtime); `VECTRA_CONTENT_SOURCE=file` e `VECTRA_DATA_SOURCE=mock` até haver conteúdo publicado e jogadores sincronizados.
 - Build com essas variáveis: `/admin` redireciona para `/admin/login`, que mostra o formulário; `/api/sync` responde `not_configured` (sem chave do Roblox).
 - Teste real de acesso como visitante (API REST com a publishable key): rascunhos invisíveis (`[]`); temporadas, `leaderboard()` e `hub_overview()` legíveis; leitura de `admin_roles`, gravação em `updates` e chamada de `sync_upsert_players` **bloqueadas** (HTTP 401, `42501 permission denied`).
-- **Ainda não feito:** usuário admin, configuração do e-mail de login (URL de redirecionamento e template), chave do Roblox, `service_role` no servidor e qualquer dado de jogador.
+- Login: Site URL `http://localhost:3000` e Redirect URL `http://localhost:3000/auth/confirm` configuradas pelo proprietário. No plano gratuito os modelos de e-mail não podem ser editados sem SMTP próprio, então o site passou a aceitar o link do e-mail **padrão** (`/auth/confirm?code=...`, `exchangeCodeForSession`, PKCE), além do formato com `token_hash`.
+- Usuário criado pelo proprietário (Auto Confirm) e, com autorização, registrado em `admin_roles` (1 usuário, função `admin`).
+- **2026-12-12: login testado de ponta a ponta pelo proprietário, com Supabase real.** Pediu o link em `/admin/login`, recebeu o e-mail padrão, entrou no painel e viu os 4 rascunhos.
+- Variáveis do Supabase renomeadas para `SUPABASE_URL`/`SUPABASE_PUBLISHABLE_KEY`, lidas no servidor em tempo de execução (antes eram `NEXT_PUBLIC_*` e ficavam presas no build). Com isso, os E2E rodam com o Supabase vazio e continuam cobrindo o estado "não configurado" mesmo com o `.env.local` presente.
+- **Ainda não feito:** publicar/editar pelo painel (criar, editar e publicar ainda não foram exercitados com usuário real), chave do Roblox, `service_role` no servidor e qualquer dado de jogador.
 
 ## Etapa 5: o que foi feito
 
@@ -64,7 +68,7 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 ### O que NÃO foi verificado
 
 - **Nada rodou contra o Roblox real.** O Open Cloud foi testado com um `fetch` simulado no formato da documentação. O formato real das respostas, os nomes exatos das permissões no painel e o comportamento de limite só vão se confirmar no primeiro teste autorizado.
-- **O site ainda não usou o Supabase real.** O esquema foi aplicado e conferido, mas o login por e-mail, o `verifyOtp`, os cookies de sessão e as Server Actions com usuário logado não foram exercitados de ponta a ponta. Sem projeto Supabase, os E2E cobrem só o estado "não configurado".
+- **Server Actions do painel com usuário real** (criar, editar, publicar, remover) ainda não foram exercitadas; o login e a leitura dos rascunhos já foram. Os E2E automatizados cobrem só o estado "não configurado" (não enviam e-mails reais).
 - Lighthouse e leitor de tela continuam não medidos.
 
 ## Limitações conhecidas
@@ -75,13 +79,12 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 - A sincronização em uma requisição limita o volume (padrão 50 por ranking). Volumes grandes vão pedir um job fora do request.
 - Rotas dinâmicas podem responder HTTP 200 com `noindex` em vez de 404 (ver ARCHITECTURE.md).
 - O limite de tentativas do login vale por instância do servidor.
-- `NEXT_PUBLIC_SUPABASE_*` entram no build: defina-as antes de `npm run build`.
 - Os textos de `/updates` ainda **precisam de revisão do proprietário**.
 - Falta confirmar se o place `112185920234035` é público.
 
 ## Próximos passos
 
-1. **Proprietário:** criar o usuário admin e configurar o e-mail de login ([ADMIN_SETUP.md](ADMIN_SETUP.md)); criar a API key só leitura do Open Cloud ([ROBLOX_SETUP.md](ROBLOX_SETUP.md)).
+1. **Proprietário:** publicar uma atualização pelo painel para testar o ciclo completo; criar a API key só leitura do Open Cloud ([ROBLOX_SETUP.md](ROBLOX_SETUP.md)).
 2. **Primeiro teste real, com autorização:** sincronizar com `SYNC_TOP_PER_BOARD=5`, comparar 2 ou 3 jogadores com o que aparece no jogo e registrar o resultado aqui. Só então a etapa 5 conta como concluída.
 3. **Etapa 6:** histórico global e temporadas. Ambos dependem de mudanças no jogo, com aprovação separada.
 4. Revisar os textos de `/updates`, decidir a visibilidade do repositório e escolher onde publicar o site (e o agendador da sincronização).

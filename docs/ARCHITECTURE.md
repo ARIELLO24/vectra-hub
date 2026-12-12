@@ -45,7 +45,7 @@ O perfil do jogo (`DataConfig.Profile`) contém carteira, inventário, compras/r
 
 ## Banco de dados (etapa 4)
 
-Migrações em `supabase/migrations/`, testadas localmente com PGlite (PostgreSQL em WebAssembly) em `tests/db`. **Nenhuma foi aplicada em banco remoto.**
+Migrações em `supabase/migrations/`, testadas localmente com PGlite (PostgreSQL em WebAssembly) em `tests/db`. O banco de produ??o no Supabase serve os dados sincronizados e as atualiza??es.
 
 | Tabela | Conteúdo | Quem escreve |
 |---|---|---|

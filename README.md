@@ -90,3 +90,7 @@ Lista completa em [docs/PROGRESS.md](docs/PROGRESS.md#limitações-conhecidas).
 ## Créditos
 
 Jogo e artes: equipe VECTRA. Roblox é uma marca da Roblox Corporation; este projeto não tem vínculo com ela.
+
+## Portfólio
+
+O [estudo de caso](docs/portfolio/README.md) reúne o diagrama da integração Roblox → Supabase → Vectra Hub, as decisões do projeto, os resultados de testes, os créditos de IA e as capturas do site publicado.

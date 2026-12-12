@@ -104,6 +104,7 @@ Lighthouse 13.8.0, Chrome headless, contra **https://vectra-hub.vercel.app** com
 
 - **Desempenho mobile (85–90):** LCP 0,9–2,1 s e CLS 0. O que pesa é o *Total Blocking Time* (~500 ms simulados), quase todo na execução do JavaScript do próprio React/Next (hidratação), não em código do projeto. Não foi otimizado: ganho pequeno para uma mudança grande.
 - **SEO 90 no perfil:** a descrição existe, mas o Next 16 a entrega em streaming no `<body>` para navegadores (o título e a descrição dependem do jogador). O Lighthouse só olha o `<head>`. Conferido: para robôs de prévia de link (Facebook, X, WhatsApp) ela vem no `<head>`; o Google executa o JS. Comportamento do framework, aceito.
+- **Segunda medição (mobile, depois do deploy de `d4c1600`):** desempenho 97 / 95 / 98 / 87 (home, ranking, perfil, updates), acessibilidade, boas práticas 100 em todas, SEO igual. Nenhuma mudança de desempenho foi feita: a diferença é variação entre execuções.
 - **Corrigido:** o nome acessível do logo ("Vectra Hub, página inicial") não começava pelo texto visível, o que atrapalha controle por voz; agora é "VECTRA Hub, página inicial".
 
 ### Teclado e leitor de tela
@@ -133,3 +134,7 @@ Não houve teste com um leitor de tela de verdade (NVDA/Narrador): o agente não
 2. **Portfólio (seção 14 do harness):** prints reais, diagrama da arquitetura, descrição, decisões e uso de IA; decidir a visibilidade do repositório.
 3. **Etapa 6:** histórico global e temporadas. Ambos dependem de mudanças no jogo, com aprovação separada.
 4. **Proprietário:** confirmar se o place é público, revisar os textos de `/updates` e renovar a chave do Roblox antes de 11/01/2027.
+
+## Portfólio
+
+O [estudo de caso](portfolio/README.md) inclui o diagrama de produção, decisões técnicas, resultados registrados e créditos de IA. O Playwright com Chromium abriu e capturou home, ranking, um perfil acessível pelo ranking e o login administrativo em desktop e celular no site publicado. O conteúdo autenticado do painel ainda precisa de capturas com sessão de administrador. A próxima decisão do proprietário é a visibilidade do repositório.

@@ -9,7 +9,7 @@ import { saveUpdate, type UpdateFormState } from "./actions";
 type Values = Partial<Record<keyof UpdateFormValues, string>>;
 
 const inputCls =
-  "w-full border border-line-strong bg-surface px-4 py-2.5 text-fg focus:border-accent focus:outline-none aria-[invalid=true]:border-loss";
+  "w-full border border-line-strong bg-surface px-4 py-2.5 text-fg focus:border-accent aria-[invalid=true]:border-loss";
 
 function Field({
   name,

@@ -9,6 +9,7 @@
 | 3. (roadmap do harness: MVP de páginas) | concluída junto com a 2 |
 | 4. Backend: migrações, consultas, admin, testes | concluída; **migrações aplicadas no Supabase** (projeto VECTRA, 2026-12-12) |
 | 5. Integração Roblox | **concluída**: primeiro teste autorizado com o jogo real em 2026-12-12, conferido pelo proprietário |
+| 7. Lançamento | publicado; Lighthouse e verificação de acessibilidade feitos em 2026-12-12; falta o teste manual com leitor de tela |
 
 - Repositório: https://github.com/ARIELLO24/vectra-hub (**privado**). Commit inicial `71fe47d`, autorizado pelo proprietário.
 - **Publicado em https://vectra-hub.vercel.app** (Vercel, plano Hobby, conta `ariello24`), com autorização do proprietário em 2026-12-12. O projeto da Vercel está ligado ao repositório: **todo push no `master` publica automaticamente**.
@@ -76,26 +77,41 @@
 - **Seed** (`supabase/seed.sql`): Temporada 1 e as 4 atualizações como rascunho.
 - **Guia de configuração:** [ADMIN_SETUP.md](ADMIN_SETUP.md).
 
-## Verificação (resultados reais, 2026-12-13)
+## Verificação (resultados reais, 2026-12-12)
 
 | Comando | Resultado |
 |---|---|
 | `npm run lint` | 0 problemas |
 | `npm run typecheck` | 0 erros |
-| `npm run test` | **135/135** (11 arquivos: 4 de banco com PGlite, 7 unitários) |
-| `npm run build` | sucesso |
-| `npx playwright test` | **59 passaram**, 2 pulados por design, 0 falharam |
-| Segredos no bundle do cliente (`ROBLOX_OPEN_CLOUD_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SYNC_SECRET`, `x-api-key`) | 0 ocorrências |
+| `npm run test` | **139/139** (4 arquivos de banco com PGlite, 7 unitários) |
+| `npx playwright test` (inclui `next build`) | **83 passaram**, 8 pulados por design (teclado só no desktop, menu só no mobile), 0 falharam |
+| Segredos no bundle do cliente | 0 ocorrências (valores reais procurados em 15 arquivos JS do site publicado) |
 
 Testes de banco: esquema, RLS, ranking geral, `hub_overview` e sincronização (gravação, idempotência, atualização, rollback de lote inválido, só `service_role`).
 
 Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitórias, retry em 4xx, deduplicação). Todas as mutações foram detectadas.
 
-### O que NÃO foi verificado
+### Lighthouse (etapa 7)
 
-- **Nada rodou contra o Roblox real.** O Open Cloud foi testado com um `fetch` simulado no formato da documentação. O formato real das respostas, os nomes exatos das permissões no painel e o comportamento de limite só vão se confirmar no primeiro teste autorizado.
-- **Server Actions do painel com usuário real:** login, leitura e publicação testados pelo proprietário; criar, editar e remover ainda não. Os E2E automatizados cobrem só o estado "não configurado" (não enviam e-mails reais).
-- Lighthouse e leitor de tela continuam não medidos.
+Lighthouse 13.8.0, Chrome headless, contra **https://vectra-hub.vercel.app** com dados reais (2026-12-12, antes das correções abaixo). Mobile = perfil padrão (CPU 4× mais lenta, rede 4G simulada); desktop = `--preset=desktop`. Uma execução por página; o desempenho varia alguns pontos entre execuções.
+
+| Página | Desempenho (mobile / desktop) | Acessibilidade | Boas práticas | SEO |
+|---|---|---|---|---|
+| `/` | 86 / 100 | 100 / 100 | 100 / 100 | 100 / 100 |
+| `/leaderboard` | 90 / 100 | 100 / 100 | 100 / 100 | 100 / 100 |
+| `/players/[id]` | 85 / 99 | 100 / 100 | 100 / 100 | 90 / 90 |
+| `/updates` | 88 / 100 | 100 / 100 | 100 / 100 | 100 / 100 |
+
+- **Desempenho mobile (85–90):** LCP 0,9–2,1 s e CLS 0. O que pesa é o *Total Blocking Time* (~500 ms simulados), quase todo na execução do JavaScript do próprio React/Next (hidratação), não em código do projeto. Não foi otimizado: ganho pequeno para uma mudança grande.
+- **SEO 90 no perfil:** a descrição existe, mas o Next 16 a entrega em streaming no `<body>` para navegadores (o título e a descrição dependem do jogador). O Lighthouse só olha o `<head>`. Conferido: para robôs de prévia de link (Facebook, X, WhatsApp) ela vem no `<head>`; o Google executa o JS. Comportamento do framework, aceito.
+- **Corrigido:** o nome acessível do logo ("Vectra Hub, página inicial") não começava pelo texto visível, o que atrapalha controle por voz; agora é "VECTRA Hub, página inicial".
+
+### Teclado e leitor de tela
+
+Não houve teste com um leitor de tela de verdade (NVDA/Narrador): o agente não consegue ouvir a saída. No lugar, novos E2E verificam em todas as páginas públicas o que um leitor de tela usa para navegar: um `banner`, um `main` e um `contentinfo`; títulos sem pular nível; todo link e botão com nome; e, no desktop, o Tab percorre a página inteira sem prender o foco, sempre com indicador visível e na tela.
+
+- **Bug real encontrado pelo teste:** o campo de busca do ranking (e os campos do login e do formulário do admin) tiravam o contorno de foco (`focus:outline-none`), deixando só a borda mudar de cor. Agora usam o contorno padrão do site.
+- **Pendente:** um teste manual rápido com o NVDA ou o Narrador do Windows, feito por uma pessoa.
 
 ## Limitações conhecidas
 
@@ -113,7 +129,7 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 
 ## Próximos passos
 
-1. **Lançamento (etapa 7):** medir acessibilidade e desempenho (Lighthouse) e testar com leitor de tela.
+1. **Lançamento (etapa 7):** teste manual rápido com NVDA ou Narrador (feito por uma pessoa).
 2. **Portfólio (seção 14 do harness):** prints reais, diagrama da arquitetura, descrição, decisões e uso de IA; decidir a visibilidade do repositório.
 3. **Etapa 6:** histórico global e temporadas. Ambos dependem de mudanças no jogo, com aprovação separada.
 4. **Proprietário:** confirmar se o place é público, revisar os textos de `/updates` e renovar a chave do Roblox antes de 11/01/2027.

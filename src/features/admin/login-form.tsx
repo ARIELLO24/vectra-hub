@@ -32,7 +32,7 @@ export function LoginForm() {
           autoComplete="email"
           aria-invalid={state.status === "error" || undefined}
           aria-describedby={state.status === "error" ? "login-erro" : undefined}
-          className="min-h-11 border border-line-strong bg-surface px-4 text-fg focus:border-accent focus:outline-none"
+          className="min-h-11 border border-line-strong bg-surface px-4 text-fg focus:border-accent"
         />
       </div>
       {state.status === "error" ? (

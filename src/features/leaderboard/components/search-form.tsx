@@ -18,7 +18,7 @@ export function SearchForm({ board, query }: { board: Board; query: string }) {
         maxLength={SEARCH_MAX_LENGTH}
         placeholder="Buscar jogador"
         autoComplete="off"
-        className="min-h-11 w-full min-w-0 border border-line-strong bg-surface px-4 text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+        className="min-h-11 w-full min-w-0 border border-line-strong bg-surface px-4 text-fg placeholder:text-fg-subtle focus:border-accent"
       />
       <button
         type="submit"

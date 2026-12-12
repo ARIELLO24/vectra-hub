@@ -12,6 +12,61 @@ test.describe("acessibilidade e responsividade", () => {
     });
   }
 
+  for (const path of PAGES) {
+    test(`estrutura para leitor de tela: ${path}`, async ({ page }) => {
+      await page.goto(path);
+      // Um de cada marco principal, para navegar por regiões.
+      await expect(page.getByRole("banner")).toHaveCount(1);
+      await expect(page.getByRole("main")).toHaveCount(1);
+      await expect(page.getByRole("contentinfo")).toHaveCount(1);
+      // Títulos sem pular nível (h1 → h3 sem h2 confunde a navegação por títulos).
+      const levels = await page
+        .locator("main h1, main h2, main h3, main h4, main h5, main h6")
+        .evaluateAll((els) => els.filter((el) => el.getClientRects().length > 0).map((el) => Number(el.tagName[1])));
+      expect(levels[0]).toBe(1);
+      for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
+      // Todo link e botão visível tem nome acessível.
+      const unnamed = await page.locator("a:visible, button:visible").evaluateAll((els) =>
+        els.filter((el) => !(el.getAttribute("aria-label") || el.textContent || "").trim()).map((el) => el.outerHTML.slice(0, 80)),
+      );
+      expect(unnamed).toEqual([]);
+    });
+
+    test(`teclado percorre a página com foco visível: ${path}`, async ({ page, isMobile }) => {
+      test.skip(isMobile, "teclado físico só no desktop");
+      await page.goto(path);
+      let visited = 0;
+      for (let i = 0; i < 40; i++) {
+        await page.keyboard.press("Tab");
+        const info = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return null;
+          const s = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          const again = el.dataset.kbSeen === "1";
+          el.dataset.kbSeen = "1";
+          return {
+            again,
+            key: el.outerHTML.slice(0, 120),
+            focusRing: (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none",
+            onScreen: r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight,
+          };
+        });
+        if (!info) break; // saiu do documento: não há armadilha de foco
+        expect(info.focusRing, `sem indicador de foco: ${info.key}`).toBe(true);
+        expect(info.onScreen, `foco fora da tela: ${info.key}`).toBe(true);
+        if (info.again) break; // deu a volta
+        visited++;
+      }
+      expect(visited).toBeGreaterThan(3);
+    });
+  }
+
+  test("o logo tem nome acessível que começa pelo texto visível", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("banner").getByRole("link", { name: "VECTRA Hub, página inicial" })).toBeVisible();
+  });
+
   test("o primeiro Tab foca o link 'Pular para o conteúdo'", async ({ page, isMobile }) => {
     test.skip(isMobile, "teclado físico só no desktop");
     await page.goto("/");

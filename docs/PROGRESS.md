@@ -11,7 +11,16 @@
 | 5. Integração Roblox | **concluída**: primeiro teste autorizado com o jogo real em 2026-12-12, conferido pelo proprietário |
 
 - Repositório: https://github.com/ARIELLO24/vectra-hub (**privado**). Commit inicial `71fe47d`, autorizado pelo proprietário.
-- **Sem deploy.** O site não está publicado em lugar nenhum.
+- **Publicado em https://vectra-hub.vercel.app** (Vercel, plano Hobby, conta `ariello24`), com autorização do proprietário em 2026-12-12. O projeto da Vercel está ligado ao repositório: **todo push no `master` publica automaticamente**.
+
+## Produção (Vercel)
+
+- Deploy feito pela CLI, com `.vercelignore` impedindo o envio de `.env*`, builds e artefatos de teste.
+- 11 variáveis de produção cadastradas pela CLI direto do `.env.local`, sem exibição; as 4 chaves estão como **sensíveis**: `SUPABASE_SERVICE_ROLE_KEY`, `ROBLOX_OPEN_CLOUD_API_KEY`, `SYNC_SECRET` e `CRON_SECRET`.
+- Fontes em produção: `VECTRA_DATA_SOURCE=supabase`, `VECTRA_CONTENT_SOURCE=supabase`, `SYNC_TOP_PER_BOARD=50`.
+- Sincronização automática: Vercel Cron (`vercel.json`), **1×/dia às 09:00 UTC** (06:00 em Brasília; o plano Hobby tem tolerância de até 59 min). O GET exige `Authorization: Bearer <CRON_SECRET>`, enviado pela própria Vercel.
+- Verificação no ar (de fora, como visitante): 8 rotas respondem; dados reais sem aviso de demonstração; atualizações com as datas certas; login aparece; cabeçalhos de segurança + HSTS; `/api/sync` sem senha → 401 (POST e GET). Busca dos **valores reais** das 3 chaves secretas em 15 arquivos JS entregues ao navegador: **nenhum encontrado**.
+- **Pendente:** liberar `https://vectra-hub.vercel.app/auth/confirm` nas Redirect URLs do Supabase (e a Site URL), senão o login por e-mail não funciona no site publicado.
 
 ## Supabase (projeto VECTRA, `pbivhqrxkdkalihjxprm`, us-west-2, PostgreSQL 17)
 

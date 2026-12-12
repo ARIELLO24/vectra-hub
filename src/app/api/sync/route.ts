@@ -1,26 +1,28 @@
 import { revalidateTag } from "next/cache";
+import { PLAYERS_CACHE_TAG } from "@/lib/data/queries";
 import { createOpenCloudClient } from "@/lib/roblox/open-cloud";
 import { isAuthorizedSyncRequest } from "@/lib/sync/auth";
 import { getSyncConfig } from "@/lib/sync/config";
 import { runSync } from "@/lib/sync/run-sync";
 import { createSupabaseSyncStore } from "@/lib/sync/supabase-store";
-import { PLAYERS_CACHE_TAG } from "@/lib/data/queries";
 
 // Pode levar alguns minutos (o ritmo é baixo para não competir com os servidores do jogo).
+// 300 s é o máximo do plano Hobby da Vercel (Fluid compute).
 export const maxDuration = 300;
 
 let running = false;
 
 /**
- * POST /api/sync — sincroniza rankings e perfis do jogo para o banco.
- * Exige "Authorization: Bearer <SYNC_SECRET>". Feito para ser chamado por um agendador.
+ * Sincroniza rankings e perfis do jogo para o banco.
+ * - POST: disparo manual, com "Authorization: Bearer <SYNC_SECRET>".
+ * - GET: Vercel Cron (vercel.json), que envia "Authorization: Bearer <CRON_SECRET>".
  * Respostas não incluem chaves, IDs de jogadores nem mensagens internas.
  */
-export async function POST(request: Request) {
+async function handle(request: Request, secret: string | undefined) {
   const config = getSyncConfig();
-  if (!config) return Response.json({ error: "not_configured" }, { status: 503 });
+  if (!config || !secret) return Response.json({ error: "not_configured" }, { status: 503 });
 
-  if (!isAuthorizedSyncRequest(request.headers.get("authorization"), config.secret)) {
+  if (!isAuthorizedSyncRequest(request.headers.get("authorization"), secret)) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   // Evita duas execuções ao mesmo tempo nesta instância (a gravação é idempotente de qualquer forma).
@@ -43,4 +45,14 @@ export async function POST(request: Request) {
   } finally {
     running = false;
   }
+}
+
+export async function POST(request: Request) {
+  return handle(request, getSyncConfig()?.secret);
+}
+
+export async function GET(request: Request) {
+  // Só o agendador usa GET; sem CRON_SECRET configurado, a rota fica fechada.
+  const cronSecret = process.env.CRON_SECRET;
+  return handle(request, cronSecret && cronSecret.length >= 16 ? cronSecret : undefined);
 }

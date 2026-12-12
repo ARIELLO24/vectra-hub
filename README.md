@@ -1,5 +1,7 @@
 # Vectra Hub
 
+**No ar:** https://vectra-hub.vercel.app
+
 Site oficial do **VECTRA**, FPS tático por rodadas no Roblox: ranking, perfis de jogadores e atualizações.
 
 > **Estado:** MVP com **dados de demonstração**. Todos os jogadores e estatísticas exibidos são fictícios e

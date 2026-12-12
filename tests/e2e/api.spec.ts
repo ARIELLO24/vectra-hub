@@ -35,7 +35,9 @@ test.describe("POST /api/sync", () => {
     expect(await res.json()).toEqual({ error: "not_configured" });
   });
 
-  test("não aceita GET", async ({ request }) => {
-    expect((await request.get("/api/sync")).status()).toBe(405);
+  test("GET (agendador da Vercel) fica fechado sem configuração", async ({ request }) => {
+    const res = await request.get("/api/sync", { headers: { authorization: "Bearer qualquer-coisa-longa" } });
+    expect(res.status()).toBe(503);
+    expect(await res.json()).toEqual({ error: "not_configured" });
   });
 });

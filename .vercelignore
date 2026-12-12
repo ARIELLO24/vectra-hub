@@ -1,0 +1,12 @@
+# Nunca enviar segredos nem artefatos locais no deploy pela CLI.
+# As variáveis de ambiente de produção são cadastradas na Vercel (vercel env), não em arquivos.
+.env
+.env.*
+!.env.example
+.next
+.next-e2e
+node_modules
+test-results
+playwright-report
+supabase/.temp
+*.log

@@ -3,7 +3,7 @@ import { getDataSourceInfo, getLeaderboard } from "@/lib/data/queries";
 import { LEADERBOARD_PAGE_SIZE, parseLeaderboardParams } from "@/lib/validation/params";
 
 /**
- * GET /api/leaderboard?board=pvp|bots|ranked&q=&page=
+ * GET /api/leaderboard?board=bots|pvp|ranked&q=&page=  (sem board: DEFAULT_BOARD)
  * API pública de leitura. Parâmetros inválidos caem no padrão (mesma regra da página).
  * Só expõe campos de LeaderboardEntry (sem dados privados do perfil).
  */

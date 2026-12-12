@@ -7,15 +7,16 @@ import type { StatBlock } from "@/types/vectra";
 
 describe("parseLeaderboardParams", () => {
   it("usa padrões seguros para valores ausentes ou inválidos", () => {
-    expect(parseLeaderboardParams({})).toEqual({ board: "pvp", q: "", page: 1 });
-    expect(parseLeaderboardParams({ board: "admin", page: "-3", q: 42 })).toEqual({ board: "pvp", q: "", page: 1 });
+    // Padrão: "bots" (DEFAULT_BOARD), porque o ranking PvP do jogo está vazio hoje.
+    expect(parseLeaderboardParams({})).toEqual({ board: "bots", q: "", page: 1 });
+    expect(parseLeaderboardParams({ board: "admin", page: "-3", q: 42 })).toEqual({ board: "bots", q: "", page: 1 });
     expect(parseLeaderboardParams({ page: "2.5" }).page).toBe(1);
     expect(parseLeaderboardParams({ page: "999999" }).page).toBe(1);
   });
 
   it("aceita valores válidos e usa o primeiro de parâmetros repetidos", () => {
     expect(parseLeaderboardParams({ board: "ranked", q: "  raposa ", page: "3" })).toEqual({ board: "ranked", q: "raposa", page: 3 });
-    expect(parseLeaderboardParams({ board: ["bots", "pvp"] }).board).toBe("bots");
+    expect(parseLeaderboardParams({ board: ["pvp", "bots"] }).board).toBe("pvp");
   });
 
   it("corta buscas longas", () => {

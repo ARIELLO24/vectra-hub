@@ -5,7 +5,9 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CURRENT_SEASON, GAME_MODES, ROBLOX_GAME_URL } from "@/content/site";
 import { OverviewStats, OverviewStatsSkeleton } from "@/features/home/overview-stats";
+import { BOARD_META } from "@/features/leaderboard/board-meta";
 import { TopPlayers, TopPlayersSkeleton } from "@/features/leaderboard/components/top-players";
+import { DEFAULT_BOARD } from "@/types/vectra";
 import { PublishedUpdates, UpdateListSkeleton } from "@/features/updates/published-updates";
 import { formatDate } from "@/lib/format";
 
@@ -79,11 +81,11 @@ export default function HomePage() {
 
       <div className="container-page mt-20 grid gap-20 lg:grid-cols-12 lg:gap-12">
         {/* Top 5 */}
-        <section aria-labelledby="top-pvp" className="lg:col-span-7">
+        <section aria-labelledby="top-ranking" className="lg:col-span-7">
           <SectionHeading
-            eyebrow="Ranking PvP"
+            eyebrow={`Ranking ${BOARD_META[DEFAULT_BOARD].label.toLowerCase()}`}
             title="Top 5"
-            id="top-pvp"
+            id="top-ranking"
             action={
               <Link href="/leaderboard" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline">
                 Ranking completo →

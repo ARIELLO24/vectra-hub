@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BOARDS, type Board } from "@/types/vectra";
+import { BOARDS, DEFAULT_BOARD } from "@/types/vectra";
 
 export const LEADERBOARD_PAGE_SIZE = 20;
 export const SEARCH_MAX_LENGTH = 40;
@@ -11,7 +11,7 @@ const firstValue = (value: unknown) => (Array.isArray(value) ? value[0] : value)
  * a URL é entrada do usuário e um link antigo ou editado à mão não deve gerar erro 500.
  */
 export const leaderboardParamsSchema = z.object({
-  board: z.preprocess(firstValue, z.enum(BOARDS)).catch("pvp" as Board),
+  board: z.preprocess(firstValue, z.enum(BOARDS)).catch(DEFAULT_BOARD),
   q: z
     .preprocess(firstValue, z.string())
     .transform((s) => s.trim().slice(0, SEARCH_MAX_LENGTH))

@@ -2,11 +2,12 @@ import Link from "next/link";
 import { PlayerAvatar } from "@/components/vectra/player-avatar";
 import { getLeaderboard } from "@/lib/data/queries";
 import { formatInt } from "@/lib/format";
+import { DEFAULT_BOARD } from "@/types/vectra";
 
 export async function TopPlayers() {
   let entries;
   try {
-    entries = (await getLeaderboard({ board: "pvp", query: "", page: 1, pageSize: 5 })).entries;
+    entries = (await getLeaderboard({ board: DEFAULT_BOARD, query: "", page: 1, pageSize: 5 })).entries;
   } catch {
     return (
       <p role="status" className="py-8 text-sm text-fg-muted">
@@ -15,7 +16,7 @@ export async function TopPlayers() {
     );
   }
   if (entries.length === 0) {
-    return <p className="py-8 text-sm text-fg-muted">Ninguém pontuou no PvP ainda. A primeira posição está livre.</p>;
+    return <p className="py-8 text-sm text-fg-muted">Ninguém pontuou neste ranking ainda. A primeira posição está livre.</p>;
   }
   return (
     <ol className="divide-y divide-line">

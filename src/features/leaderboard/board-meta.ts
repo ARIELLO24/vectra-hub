@@ -1,4 +1,4 @@
-import type { Board } from "@/types/vectra";
+import { DEFAULT_BOARD, type Board } from "@/types/vectra";
 
 /** Descrições a partir das regras do jogo (DataService.luau / RankConfig.luau). */
 export const BOARD_META: Record<Board, { label: string; short: string; scoreLabel: string; description: string }> = {
@@ -24,7 +24,7 @@ export const BOARD_META: Record<Board, { label: string; short: string; scoreLabe
 
 export function leaderboardHref(params: { board: Board; q?: string; page?: number }): string {
   const search = new URLSearchParams();
-  if (params.board !== "pvp") search.set("board", params.board);
+  if (params.board !== DEFAULT_BOARD) search.set("board", params.board);
   if (params.q) search.set("q", params.q);
   if (params.page && params.page > 1) search.set("page", String(params.page));
   const qs = search.toString();

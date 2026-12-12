@@ -12,7 +12,7 @@ test.describe("API de leitura", () => {
     );
 
     const fallback = await (await request.get("/api/leaderboard?board=xyz&page=abc")).json();
-    expect(fallback.data).toMatchObject({ board: "pvp", page: 1 });
+    expect(fallback.data).toMatchObject({ board: "bots", page: 1 });
   });
 
   test("GET /api/players/:id responde 400, 404 e 200", async ({ request }) => {

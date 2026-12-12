@@ -3,9 +3,11 @@ import { expect, expectNoHorizontalOverflow, test } from "./fixtures";
 const rows = (page: import("@playwright/test").Page) => page.locator("table tbody tr");
 
 test.describe("ranking", () => {
-  test("abre no PvP com 20 linhas e pagina", async ({ page, consoleErrors }) => {
+  test("abre em Contra bots com 20 linhas e pagina", async ({ page, consoleErrors }) => {
     await page.goto("/leaderboard");
-    await expect(page.getByRole("link", { name: "PvP" })).toHaveAttribute("aria-current", "page");
+    const tabs = page.getByRole("navigation", { name: "Tipo de ranking" });
+    await expect(tabs.getByRole("link").first()).toHaveText("Contra bots");
+    await expect(tabs.getByRole("link", { name: "Contra bots" })).toHaveAttribute("aria-current", "page");
     await expect(rows(page)).toHaveCount(20);
     await expect(rows(page).first().locator("td").first()).toHaveText("01");
     await expectNoHorizontalOverflow(page);
@@ -46,9 +48,17 @@ test.describe("ranking", () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test("PvP continua acessível pela aba", async ({ page, consoleErrors }) => {
+    await page.goto("/leaderboard");
+    await page.getByRole("navigation", { name: "Tipo de ranking" }).getByRole("link", { name: "PvP" }).click();
+    await expect(page).toHaveURL(/board=pvp/);
+    await expect(page.getByRole("link", { name: "PvP" })).toHaveAttribute("aria-current", "page");
+    expect(consoleErrors).toEqual([]);
+  });
+
   test("parâmetros inválidos caem no padrão sem erro", async ({ page, consoleErrors }) => {
     await page.goto("/leaderboard?board=admin&page=-5");
-    await expect(page.getByRole("link", { name: "PvP" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("link", { name: "Contra bots" })).toHaveAttribute("aria-current", "page");
     await expect(rows(page)).toHaveCount(20);
     expect(consoleErrors).toEqual([]);
   });

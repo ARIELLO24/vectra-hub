@@ -2,8 +2,15 @@
 // Só contêm campos que podem ser exibidos publicamente. Dados do perfil do jogo como carteira,
 // compras, recibos, configurações, inventário e trava de sessão NUNCA entram aqui.
 
-export const BOARDS = ["pvp", "bots", "ranked"] as const;
+/** Ordem das abas do ranking. */
+export const BOARDS = ["bots", "pvp", "ranked"] as const;
 export type Board = (typeof BOARDS)[number];
+
+/**
+ * Ranking que abre por padrão (site e API). "bots" porque, hoje, quase todas as partidas do VECTRA
+ * têm bots e o ranking PvP está vazio no jogo. Trocar aqui muda o padrão em todo o site.
+ */
+export const DEFAULT_BOARD: Board = "bots";
 
 /** Filas do jogo (MatchConfig.KIND_* no repositório do Roblox). */
 export type QueueKind = "Bomba" | "Rapida" | "Competitivo" | "MataMata" | "Facas";

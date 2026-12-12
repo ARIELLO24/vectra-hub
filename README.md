@@ -4,10 +4,10 @@
 
 Site oficial do **VECTRA**, FPS tático por rodadas no Roblox: ranking, perfis de jogadores e atualizações.
 
-> **Estado:** MVP com **dados de demonstração**. Todos os jogadores e estatísticas exibidos são fictícios e
-> aparecem rotulados assim na interface.
-> A sincronização com o jogo (Open Cloud) está implementada, mas ainda não foi testada com a fonte real
-> (ver [docs/ROBLOX_SETUP.md](docs/ROBLOX_SETUP.md)).
+> **Estado:** no ar com **dados reais do jogo**. Ranking e perfis vêm do Roblox (Open Cloud) e são sincronizados
+> para o Supabase uma vez por dia (Vercel Cron, 09:00 UTC); a integração foi testada com a fonte real.
+> As atualizações são publicadas pelo painel `/admin`. Rodando localmente sem configuração, o site usa
+> dados de demonstração, rotulados assim na interface.
 
 ## Stack
 
@@ -79,7 +79,13 @@ docs/                  ARCHITECTURE, DECISIONS, PROGRESS, ADMIN_SETUP, ROBLOX_SE
 
 ## Limitações
 
-Veja [docs/PROGRESS.md](docs/PROGRESS.md#limitações-conhecidas).
+- O ranking PvP fica vazio enquanto ninguém joga PvP. O Competitivo só inclui quem aparece nos rankings de bots ou PvP, porque o jogo não tem ranking competitivo próprio.
+- Os avatares aparecem como iniciais.
+- A sincronização traz os 50 primeiros de cada ranking, uma vez por dia (limite do plano gratuito da Vercel).
+- A chave do Roblox Open Cloud vence em 11/01/2027 e precisa ser renovada antes disso ([docs/ROBLOX_SETUP.md](docs/ROBLOX_SETUP.md)).
+- Ainda não há histórico global de partidas, temporadas nem conquistas (dependem de mudanças no jogo).
+
+Lista completa em [docs/PROGRESS.md](docs/PROGRESS.md#limitações-conhecidas).
 
 ## Créditos
 

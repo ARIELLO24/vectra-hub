@@ -100,7 +100,8 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 ## Limitações conhecidas
 
 - Com `VECTRA_DATA_SOURCE=supabase` o site mostra dados reais; com `mock` (padrão do repositório) mostra a demonstração rotulada.
-- A sincronização ainda é manual (`POST /api/sync`); falta um agendador, que depende da hospedagem.
+- A sincronização roda 1 vez por dia pelo Vercel Cron (09:00 UTC; o plano Hobby não permite mais que isso). Para atualizar fora desse horário, use `POST /api/sync` com o `SYNC_SECRET`.
+- A chave do Roblox Open Cloud vence em 11/01/2027. Depois disso a sincronização falha até ela ser renovada.
 - O ranking PvP está vazio no jogo. Por decisão do proprietário (2026-12-12), o site abre em **"Contra bots"** (primeira aba e Top 5 da home), via `DEFAULT_BOARD` em `src/types/vectra.ts`; para voltar ao PvP, basta mudar essa constante.
 - O Competitivo cobre só jogadores que estão nos rankings PvP/Bots (o jogo não tem ranking ordenado próprio).
 - Avatares aparecem como iniciais (o endpoint oficial de miniatura não estava detalhado na documentação lida).
@@ -112,7 +113,7 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 
 ## Próximos passos
 
-1. **Proprietário:** publicar uma atualização pelo painel para testar o ciclo completo; criar a API key só leitura do Open Cloud ([ROBLOX_SETUP.md](ROBLOX_SETUP.md)).
-2. Aumentar `SYNC_TOP_PER_BOARD` aos poucos e escolher um agendador para a sincronização quando houver hospedagem.
+1. **Lançamento (etapa 7):** medir acessibilidade e desempenho (Lighthouse) e testar com leitor de tela.
+2. **Portfólio (seção 14 do harness):** prints reais, diagrama da arquitetura, descrição, decisões e uso de IA; decidir a visibilidade do repositório.
 3. **Etapa 6:** histórico global e temporadas. Ambos dependem de mudanças no jogo, com aprovação separada.
-4. Revisar os textos de `/updates`, decidir a visibilidade do repositório e escolher onde publicar o site (e o agendador da sincronização).
+4. **Proprietário:** confirmar se o place é público, revisar os textos de `/updates` e renovar a chave do Roblox antes de 11/01/2027.

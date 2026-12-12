@@ -141,4 +141,10 @@ O [estudo de caso](portfolio/README.md) inclui o diagrama de produção, decisõ
 
 ## Histórico de partidas por jogador
 
-O perfil permite filtrar as partidas recentes por presença de bots e abrir cada entrada para ver placar e estatísticas individuais. A fonte continua sendo o histórico público sincronizado do perfil do Roblox, limitado às dez últimas partidas. Um histórico global precisa de um registro próprio no jogo com ID por partida e participantes.
+O perfil permite filtrar as partidas recentes por presença de bots e abrir cada entrada para ver placar e estatísticas individuais. A fonte é o histórico público sincronizado do perfil do Roblox, limitado às dez últimas partidas.
+
+## Histórico global de partidas
+
+O código do jogo agora grava um registro público por partida ao encerrar e publica o ID em um índice ordenado por horário. A página `/matches` usa Open Cloud para ler o índice e permite navegar em páginas de dez partidas. A integração não depende do cron do ranking. Os registros globais começam a partir da publicação dessa versão do jogo.
+
+Verificado localmente com lint, typecheck, 140 testes de unidade e banco e os testes Playwright da nova rota em desktop e celular. Os três scripts Luau compilam. Um teste simulado verificou repetição após falha temporária e gravação do registro antes do índice. O navegador também validou placar, participantes e paginação com respostas simuladas do Open Cloud. A aplicação das mudanças no Studio, a publicação e o teste com uma partida real seguem pendentes.

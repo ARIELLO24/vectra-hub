@@ -1,5 +1,11 @@
 # Integração com o jogo (Roblox Open Cloud)
 
+## Histórico global de partidas
+
+A página `/matches` lê as partidas diretamente do Roblox em páginas de até dez registros, com cache de minutos no servidor. O jogo primeiro grava o resultado em `PublicMatches_v1` e só então publica o ID e o horário em `PublicMatchIndex_v1` (OrderedDataStore no escopo `global`). O registro guarda os participantes humanos presentes ao encerrar a partida, placar e estatísticas públicas. Os registros começam quando a versão do jogo com essa gravação entrar em produção. O histórico individual anterior à mudança permanece disponível no perfil.
+
+Se a chave existente estiver restrita por DataStore, inclua leitura de `PublicMatches_v1` e do índice `PublicMatchIndex_v1` nas permissões da experiência. Use a chave de leitura já configurada no servidor da Vercel. A execução no Studio não grava no DataStore do jogo publicado.
+
 > **Estado:** implementada e testada com respostas simuladas no formato da documentação oficial.
 > **Ainda não foi testada contra o jogo real.** Pelo harness, a integração só é dada como concluída depois
 > de um teste autorizado com a fonte real.

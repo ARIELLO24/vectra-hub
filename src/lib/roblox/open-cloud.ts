@@ -113,23 +113,34 @@ export function createOpenCloudClient(options: OpenCloudOptions) {
     await sleep(base + Math.floor(random() * base * 0.5));
   }
 
+  async function listOrderedPage(store: string, { scope = "global", pageSize = 100, pageToken = "" } = {}) {
+    const query = new URLSearchParams({ maxPageSize: String(pageSize), orderBy: "value desc" });
+    if (pageToken) query.set("pageToken", pageToken);
+    const page = await get<{ orderedDataStoreEntries?: { id?: unknown; value?: unknown }[]; nextPageToken?: string }>(
+      `/cloud/v2/universes/${universe}/ordered-data-stores/${encodeURIComponent(store)}/scopes/${encodeURIComponent(scope)}/entries?${query}`,
+    );
+    const entries: OrderedEntry[] = [];
+    for (const entry of page?.orderedDataStoreEntries ?? []) {
+      if (typeof entry.id === "string" && typeof entry.value === "number") entries.push({ id: entry.id, value: entry.value });
+    }
+    return {
+      entries,
+      nextPageToken: (page?.orderedDataStoreEntries?.length ?? 0) > 0 ? page?.nextPageToken ?? "" : "",
+    };
+  }
+
   return {
+    listOrderedPage,
     /** Entradas de um OrderedDataStore, da maior para a menor, até `limit` itens. */
     async listOrderedEntries(store: string, { scope = "global", limit = 100 } = {}): Promise<OrderedEntry[]> {
       const out: OrderedEntry[] = [];
       let pageToken = "";
       while (out.length < limit) {
         const pageSize = Math.min(100, limit - out.length);
-        const query = new URLSearchParams({ maxPageSize: String(pageSize), orderBy: "value desc" });
-        if (pageToken) query.set("pageToken", pageToken);
-        const page = await get<{ orderedDataStoreEntries?: { id?: unknown; value?: unknown }[]; nextPageToken?: string }>(
-          `/cloud/v2/universes/${universe}/ordered-data-stores/${encodeURIComponent(store)}/scopes/${encodeURIComponent(scope)}/entries?${query}`,
-        );
-        for (const entry of page?.orderedDataStoreEntries ?? []) {
-          if (typeof entry.id === "string" && typeof entry.value === "number") out.push({ id: entry.id, value: entry.value });
-        }
-        pageToken = page?.nextPageToken ?? "";
-        if (!pageToken || (page?.orderedDataStoreEntries?.length ?? 0) === 0) break;
+        const page = await listOrderedPage(store, { scope, pageSize, pageToken });
+        out.push(...page.entries);
+        pageToken = page.nextPageToken;
+        if (!pageToken) break;
       }
       return out.slice(0, limit);
     },

@@ -40,7 +40,22 @@ describe("rankPlayers", () => {
     expect(rankPlayers([...players].reverse(), "pvp").map((e) => e.robloxUserId)).toEqual(ids);
   });
 
-  it("só inclui quem jogou aquele tipo de partida", () => {
+  it("pvp/bots seguem o jogo: entra quem tem pontos, mesmo sem partidas; sem pontos fica de fora", () => {
+    const players = [
+      player(1, "Pontos sem partida", { pvp: 0, matches: 0, bots: 125 }),
+      player(2, "Partidas sem pontos", { pvp: 0, matches: 3 }),
+    ];
+    players[0].bots.matches = 0;
+    expect(rankPlayers(players, "bots").map((e) => e.robloxUserId)).toEqual([1]);
+    expect(rankPlayers(players, "pvp")).toEqual([]);
+  });
+
+  it("Competitivo: entra quem jogou partidas competitivas, mesmo com 0 pontos", () => {
+    const zero = player(3, "Zerou", { ranked: 0 });
+    expect(rankPlayers([zero], "ranked").map((e) => e.robloxUserId)).toEqual([3]);
+  });
+
+  it("só inclui quem tem algo naquele ranking", () => {
     const players = [player(1, "Só PvP", { pvp: 100 }), player(2, "Bots", { pvp: 0, matches: 0, bots: 300 })];
     expect(rankPlayers(players, "pvp").map((e) => e.robloxUserId)).toEqual([1]);
     expect(rankPlayers(players, "bots").map((e) => e.robloxUserId)).toEqual([2]);

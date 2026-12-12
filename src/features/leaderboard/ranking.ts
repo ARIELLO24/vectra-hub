@@ -31,13 +31,15 @@ export function normalizeSearch(value: string): string {
 
 /**
  * Ordena um ranking de forma estável: pontos (desc), vitórias (desc), robloxUserId (asc).
- * Só entra quem jogou pelo menos uma partida daquele tipo.
+ * Quem entra segue a regra do jogo (DataService.WriteRank só grava pontos > 0):
+ * - pvp/bots: quem tem pontos > 0 (mesmo com 0 partidas: XP de migração antiga, partida abandonada etc.);
+ * - ranked: quem jogou ao menos uma partida competitiva (os pontos podem chegar a 0 com derrotas).
  * A posição é calculada antes da busca, então buscar não muda a colocação de ninguém.
  */
 export function rankPlayers(players: readonly PublicPlayer[], board: Board): LeaderboardEntry[] {
   return players
     .map((player) => ({ player, score: scoreFor(player, board), ...matchesFor(player, board) }))
-    .filter((row) => row.matches > 0)
+    .filter((row) => (board === "ranked" ? row.matches > 0 : row.score > 0))
     .sort(
       (a, b) =>
         b.score - a.score || b.wins - a.wins || a.player.robloxUserId - b.player.robloxUserId,

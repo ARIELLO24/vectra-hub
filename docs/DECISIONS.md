@@ -59,3 +59,12 @@ Decisões do proprietário: **ranking geral** (estatísticas vitalícias, como o
 36. **Segredo do endpoint comparado em tempo constante** (SHA-256 + `timingSafeEqual`). Trava em memória contra execuções simultâneas na mesma instância.
 37. **`revalidateTag("players", "max")` na rota de sincronização.** Escrevi `updateTag` primeiro, mas a documentação do Next diz que ele só existe em Server Actions; em Route Handlers o correto é `revalidateTag`.
 38. **Teste de mutação** nos pontos críticos: remover a correção de vitórias, aceitar retry em 4xx e desligar a deduplicação de IDs. Cada mutação derrubou o teste correspondente.
+
+## 2026-12-12 · Primeiro teste real com o jogo
+
+39. **Chave do Open Cloud com menor privilégio de verdade:** restrição por experiência (VECTRA) e, nos data stores, por store (`PlayerProfiles_v1`), só `read`. Vencimento em 30 dias. Restrição de IP fica para quando houver servidor fixo.
+40. **Segredos nunca exibidos:** a chave do Roblox foi colada pelo proprietário; o `SYNC_SECRET` foi gerado localmente; a chave secreta do Supabase foi gravada pelo CLI direto no `.env.local`. A checagem mostrou só "preenchida/tamanho".
+41. **A API do Supabase devolve chaves secretas mascaradas** sem `--reveal`. O primeiro valor gravado era a máscara (por isso "Invalid API key"). Também por isso os 4 caracteres exibidos antes eram parte da máscara pública, a mesma que o painel mostra.
+42. **GRANT explícito para o `service_role`** (migração 5). O shim de testes foi corrigido para reproduzir o Supabase real; sem isso, os testes davam falsa confiança. Há teste garantindo o menor privilégio (sem `delete`, sem `updates`/`admin_roles`).
+43. **Entrada no ranking pela regra do jogo** (migração 6): pvp/bots por pontos > 0, Competitivo por partidas > 0. Achado comparando com dados reais: 2 de 5 jogadores tinham pontos e 0 partidas.
+44. **E2E herméticos** (`NEXT_DIST_DIR=.next-e2e` + variáveis fixas no `playwright.config.ts`). O resultado dos testes não pode depender do `.env.local` de quem roda.

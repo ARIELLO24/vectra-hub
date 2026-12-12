@@ -32,7 +32,15 @@ beforeAll(async () => {
       (20, 'Raposa', 'raposa20'),
       (40, 'Âncora', 'ancora40'),
       (50, 'Só bots', 'sobots50'),
-      (60, 'Percent%', 'pct60');
+      (60, 'Percent%', 'pct60'),
+      (70, 'Sem partidas', 'sempartidas70'),
+      (80, 'Sem pontos', 'sempontos80');
+
+    -- Casos do primeiro teste real: pontos sem partidas (entra) e partidas sem pontos (não entra).
+    insert into public.player_stats (player_id, board, points, matches, wins)
+    select id, 'bots', 125, 0, 0 from public.players where roblox_user_id = 70;
+    insert into public.player_stats (player_id, board, points, matches, wins)
+    select id, 'pvp', 0, 3, 0 from public.players where roblox_user_id = 80;
 
     -- PvP: Âncora 900; empate em 500 entre Falcão (5V), Raposa (5V) e Corvo (2V, menor id: só fica
     -- em último se o desempate por vitórias vier antes do id); Percent 100.
@@ -66,8 +74,13 @@ describe("public.leaderboard (ranking geral)", () => {
     expect(rows[0].total_count).toBe("5");
   });
 
-  it("separa tipo de partida e ignora quem não jogou", async () => {
-    expect((await board("bots")).map((r) => r.display_name)).toEqual(["Só bots"]);
+  it("segue a regra do jogo: pvp/bots por pontos > 0, mesmo sem partidas", async () => {
+    expect((await board("bots")).map((r) => r.display_name)).toEqual(["Só bots", "Sem partidas"]);
+    expect((await board("pvp")).map((r) => r.display_name)).not.toContain("Sem pontos");
+  });
+
+  it("separa tipo de partida e ignora quem não pontuou", async () => {
+    expect((await board("bots")).map((r) => r.display_name)).not.toContain("Corvo");
     expect((await board("ranked")).map((r) => [r.display_name, r.score])).toEqual([["Raposa", "1200"]]);
     expect(await board("desconhecido")).toEqual([]);
   });
@@ -104,7 +117,8 @@ describe("public.hub_overview", () => {
         "select ranked_players::text, match_participations::text, total_kills::text from public.hub_overview()",
       ),
     );
-    // jogadores com matches > 0: 40, 10, 20, 5, 60 (pvp) e 50 (bots) = 6
-    expect(rows[0]).toEqual({ ranked_players: "6", match_participations: "47", total_kills: "0" });
+    // no ranking (pontos > 0): 40, 10, 20, 5, 60 (pvp) + 50, 70 (bots) = 7; 80 (só partidas) fica de fora
+    // participações: pvp 10+10+10+10+3+3 = 46, bots 4 = 50
+    expect(rows[0]).toEqual({ ranked_players: "7", match_participations: "50", total_kills: "0" });
   });
 });

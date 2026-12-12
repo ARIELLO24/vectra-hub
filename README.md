@@ -30,7 +30,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Gera os tipos de rota e roda `tsc --noEmit` |
 | `npm run test` | Testes unitários e de banco (Vitest + PGlite: migrações, RLS e ranking, sem Docker) |
-| `npm run test:e2e` | Testes E2E (Playwright). **Rode `npm run build` antes.** Sobe dois servidores (3100 normal, 3101 com erro simulado). Na primeira vez: `npx playwright install chromium` |
+| `npm run test:e2e` | Testes E2E (Playwright). Gera um build próprio e isolado em `.next-e2e` (dados de demonstração, sem Supabase, independente do `.env.local`) e sobe dois servidores (3100 normal, 3101 com erro simulado). Na primeira vez: `npx playwright install chromium` |
 | `npm run check` | lint + typecheck + unitários + build |
 
 ## Configuração

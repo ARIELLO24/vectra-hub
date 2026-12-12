@@ -8,7 +8,7 @@
 | 2. MVP com dados de demonstração | concluída |
 | 3. (roadmap do harness: MVP de páginas) | concluída junto com a 2 |
 | 4. Backend: migrações, consultas, admin, testes | concluída; **migrações aplicadas no Supabase** (projeto VECTRA, 2026-12-12) |
-| 5. Integração Roblox | **implementada e testada com respostas simuladas.** Não testada com o jogo real (o harness exige teste autorizado com a fonte real para concluir) |
+| 5. Integração Roblox | **concluída**: primeiro teste autorizado com o jogo real em 2026-12-12, conferido pelo proprietário |
 
 - Repositório: https://github.com/ARIELLO24/vectra-hub (**privado**). Commit inicial `71fe47d`, autorizado pelo proprietário.
 - **Sem deploy.** O site não está publicado em lugar nenhum.
@@ -30,6 +30,19 @@
 - Observação de operação: ao trocar de build, **pare o servidor antigo de verdade** (no Windows, encerrar o `npx` pode deixar o processo `node` vivo na porta). Um servidor antigo esquecido regenerou `/updates` com a fonte antiga, e o servidor novo entregou essa cópia uma vez como `STALE` antes de se corrigir. Não era bug de código.
 - Datas: `published_at` é gravado no clique em "Publicar". Por decisão do proprietário, as 4 atualizações iniciais voltaram às datas originais (11/12, 11/12, 10/12 e 30/11/2026, meio-dia UTC), com um `update` único no banco feito com autorização. Conferido em `/updates`, na home e no detalhe depois da revalidação (~10–20 s). As próximas publicações usam a data do clique; um campo de data no formulário fica como melhoria opcional.
 - **Ainda não feito:** criar e editar pelo painel com usuário real (publicar já foi), chave do Roblox, `service_role` no servidor e qualquer dado de jogador.
+
+## Etapa 5: primeiro teste real (2026-12-12)
+
+- API key do Open Cloud criada pelo proprietário (nome `SiteRanking2027`, vence em 11/01/2027), **só leitura**: `universe-datastores.objects:read` restrita ao store `PlayerProfiles_v1` do VECTRA, `universe.ordered-data-store.scope.entry:read` restrita ao VECTRA e `user.profile:read`. Sem restrição de IP por enquanto. O filtro de texto do Roblox recusou a criação enquanto havia descrição em português; sem descrição, passou.
+- Chave guardada só no `.env.local` (não passou pelo chat). `SYNC_SECRET` gerado localmente; chave secreta do Supabase gravada pelo CLI sem exibição.
+- **Bugs reais encontrados e corrigidos:**
+  1. A chave secreta do Supabase veio **mascarada** da API de gerenciamento; foi preciso `--reveal`.
+  2. **Projetos novos do Supabase não concedem privilégios de tabela ao `service_role`.** O shim de testes assumia o contrário, por isso os testes passavam. O shim foi corrigido (agora reproduz a falha) e a migração `20261213010000_service_role_grants.sql` concede só o necessário (sem `delete`, sem `updates`/`admin_roles`).
+  3. **Regra de entrada no ranking diferente da do jogo:** dois jogadores tinham pontos e 0 partidas e sumiam do site. A migração `20261213020000_leaderboard_game_rule.sql` e o TS agora usam pontos > 0 (pvp/bots) e partidas > 0 (Competitivo).
+- Resultado: sincronização com `SYNC_TOP_PER_BOARD=5` → `status: ok`, 5 listados, 5 gravados, 0 falhas, em ~14 s. Segunda execução idêntica, sem duplicar (5 jogadores, 10 linhas de estatística, 5 de Competitivo). Ranking PvP vazio no jogo (nenhuma partida só entre jogadores).
+- **Conferido pelo proprietário:** a ordem do ranking contra bots e o nível do próprio perfil (nível 8, 150/1.550 XP) batem com o jogo.
+- `.env.local` com `VECTRA_DATA_SOURCE=supabase`: o site mostra os jogadores reais, sem o aviso de demonstração.
+- E2E agora herméticos: build próprio em `.next-e2e` com dados de demonstração e sem Supabase, independente do `.env.local` (a troca de fonte tinha derrubado 30 testes).
 
 ## Etapa 5: o que foi feito
 
@@ -76,7 +89,9 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 
 ## Limitações conhecidas
 
-- Todos os jogadores e estatísticas do site continuam fictícios e rotulados até haver chave do Open Cloud, Supabase e a primeira sincronização.
+- Com `VECTRA_DATA_SOURCE=supabase` o site mostra dados reais; com `mock` (padrão do repositório) mostra a demonstração rotulada.
+- A sincronização ainda é manual (`POST /api/sync`); falta um agendador, que depende da hospedagem.
+- O ranking PvP aparece vazio até alguém jogar partidas só entre jogadores; hoje a aba padrão do site é a PvP.
 - O Competitivo cobre só jogadores que estão nos rankings PvP/Bots (o jogo não tem ranking ordenado próprio).
 - Avatares aparecem como iniciais (o endpoint oficial de miniatura não estava detalhado na documentação lida).
 - A sincronização em uma requisição limita o volume (padrão 50 por ranking). Volumes grandes vão pedir um job fora do request.
@@ -88,6 +103,6 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 ## Próximos passos
 
 1. **Proprietário:** publicar uma atualização pelo painel para testar o ciclo completo; criar a API key só leitura do Open Cloud ([ROBLOX_SETUP.md](ROBLOX_SETUP.md)).
-2. **Primeiro teste real, com autorização:** sincronizar com `SYNC_TOP_PER_BOARD=5`, comparar 2 ou 3 jogadores com o que aparece no jogo e registrar o resultado aqui. Só então a etapa 5 conta como concluída.
+2. Aumentar `SYNC_TOP_PER_BOARD` aos poucos e escolher um agendador para a sincronização quando houver hospedagem. Avaliar abrir o site na aba "Contra bots" enquanto o PvP estiver vazio.
 3. **Etapa 6:** histórico global e temporadas. Ambos dependem de mudanças no jogo, com aprovação separada.
 4. Revisar os textos de `/updates`, decidir a visibilidade do repositório e escolher onde publicar o site (e o agendador da sincronização).

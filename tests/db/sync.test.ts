@@ -89,3 +89,15 @@ describe("public.sync_upsert_players", () => {
     await expect(as(db, "anon", () => db.query("select * from public.sync_runs"))).rejects.toThrow(/permission denied/);
   });
 });
+
+describe("privilégios do service_role (menor privilégio)", () => {
+  it("pode gravar o que a sincronização usa, mas não mexe em updates nem admin_roles", async () => {
+    await expect(as(db, "service_role", () => db.query("select count(*) from public.players"))).resolves.toBeTruthy();
+    await expect(as(db, "service_role", () => db.query("select count(*) from public.sync_runs"))).resolves.toBeTruthy();
+    await expect(
+      as(db, "service_role", () => db.exec(`insert into public.updates (slug, title, summary, body, tag) values ('sr', 'Título', 'Resumo de teste ok', 'x', 'Mapa')`)),
+    ).rejects.toThrow(/permission denied/);
+    await expect(as(db, "service_role", () => db.query("select * from public.admin_roles"))).rejects.toThrow(/permission denied/);
+    await expect(as(db, "service_role", () => db.exec("delete from public.players"))).rejects.toThrow(/permission denied/);
+  });
+});

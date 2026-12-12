@@ -51,7 +51,8 @@ export function PlayerProfile({ player, isDemo }: Props) {
             <div className="h-full bg-accent" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
           <p className="mt-3 font-mono text-xs text-fg-subtle">
-            {formatInt(player.xp)} XP total · visto por último em {formatDate(player.lastSeen)}
+            {formatInt(player.xp)} XP total
+            {player.lastSeen ? ` · visto por último em ${formatDate(player.lastSeen)}` : ""}
           </p>
         </div>
       </header>

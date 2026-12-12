@@ -3,13 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { StateMessage } from "@/components/ui/state-message";
-import { CURRENT_SEASON } from "@/content/site";
 import { BOARD_META, leaderboardHref } from "@/features/leaderboard/board-meta";
 import { BoardTabs } from "@/features/leaderboard/components/board-tabs";
 import { LeaderboardSkeleton, LeaderboardTable } from "@/features/leaderboard/components/leaderboard-table";
 import { Pagination } from "@/features/leaderboard/components/pagination";
 import { SearchForm } from "@/features/leaderboard/components/search-form";
-import { getLeaderboard } from "@/lib/data/queries";
+import { getDataSourceInfo, getLeaderboard } from "@/lib/data/queries";
 import { formatDate, formatInt } from "@/lib/format";
 import { LEADERBOARD_PAGE_SIZE, parseLeaderboardParams } from "@/lib/validation/params";
 
@@ -21,8 +20,9 @@ export const metadata: Metadata = {
 export default function LeaderboardPage(props: PageProps<"/leaderboard">) {
   return (
     <div className="container-page pt-14">
-      <SectionHeading eyebrow={`${CURRENT_SEASON.name} · ${CURRENT_SEASON.subtitle}`} title="Ranking" as="h1">
-        Classificação calculada no servidor, com desempate estável por vitórias.
+      <SectionHeading eyebrow="Ranking geral" title="Ranking" as="h1">
+        Estatísticas acumuladas, que não zeram por temporada, como no jogo. Classificação calculada no servidor,
+        com desempate estável por vitórias.
       </SectionHeading>
       <Suspense fallback={<LeaderboardSkeleton />}>
         <LeaderboardContent searchParams={props.searchParams} />
@@ -46,7 +46,15 @@ async function LeaderboardContent({ searchParams }: { searchParams: PageProps<"/
     <div className="mt-8">
       <BoardTabs active={data.board} query={data.query} />
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <p className="max-w-xl text-sm text-fg-muted">{meta.description}</p>
+        <div className="max-w-xl text-sm text-fg-muted">
+          <p>{meta.description}</p>
+          {data.board === "ranked" && !getDataSourceInfo().isDemo ? (
+            <p className="mt-2 text-fg-subtle">
+              O jogo não tem ranking próprio do Competitivo: aqui aparecem os jogadores encontrados nos rankings PvP
+              e contra bots, e a lista pode estar incompleta.
+            </p>
+          ) : null}
+        </div>
         <SearchForm board={data.board} query={data.query} />
       </div>
 
@@ -54,7 +62,7 @@ async function LeaderboardContent({ searchParams }: { searchParams: PageProps<"/
         {data.query
           ? `${formatInt(data.total)} resultado${data.total === 1 ? "" : "s"} para “${data.query}”`
           : `${formatInt(data.total)} jogador${data.total === 1 ? "" : "es"}`}{" "}
-        · atualizado em {formatDate(data.updatedAt)}
+        {data.updatedAt ? ` · atualizado em ${formatDate(data.updatedAt)}` : ""}
       </p>
 
       <div className="mt-4">

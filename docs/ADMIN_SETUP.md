@@ -15,6 +15,7 @@ As migrações ficam em `supabase/migrations/` e são aplicadas em ordem de nome
 1. `20261212000100_initial_schema.sql`: tabelas, restrições e índices.
 2. `20261212000200_rls.sql`: RLS, privilégios e `private.is_admin()`.
 3. `20261212000300_leaderboard.sql`: função `public.leaderboard()`.
+4. `20261213000100_lifetime_stats_and_sync.sql`: estatísticas vitalícias (sem temporada), `sync_upsert_players()`, `sync_runs`, a nova `leaderboard()` e `hub_overview()`.
 
 Opções:
 - **SQL Editor** do painel: cole e rode cada arquivo, na ordem.

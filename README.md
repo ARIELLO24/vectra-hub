@@ -3,8 +3,9 @@
 Site oficial do **VECTRA**, FPS tático por rodadas no Roblox: ranking, perfis de jogadores e atualizações.
 
 > **Estado:** MVP com **dados de demonstração**. Todos os jogadores e estatísticas exibidos são fictícios e
-> aparecem rotulados assim na interface. A integração com os dados reais do jogo ainda não foi feita
-> (ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+> aparecem rotulados assim na interface.
+> A sincronização com o jogo (Open Cloud) está implementada, mas ainda não foi testada com a fonte real
+> (ver [docs/ROBLOX_SETUP.md](docs/ROBLOX_SETUP.md)).
 
 ## Stack
 
@@ -36,7 +37,7 @@ npm run dev                  # http://localhost:3000
 
 Veja `.env.example`. Principais variáveis:
 
-- `VECTRA_DATA_SOURCE`: `mock` (padrão). `opencloud` ainda não existe e falha de propósito, para nunca misturar dado fictício com real.
+- `VECTRA_DATA_SOURCE`: `mock` (padrão, demonstração) ou `supabase` (dados do jogo sincronizados). Nunca há fallback entre as duas.
 - `VECTRA_MOCK_SCENARIO`: `normal`, `empty` ou `error`, para ver os estados vazio e de erro.
 - `NEXT_PUBLIC_SITE_URL`: URL pública, usada nos metadados e no link de login.
 - `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: ativam o banco e o `/admin`. Vazias, o painel mostra "não configurado". Passo a passo em [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md).
@@ -59,11 +60,13 @@ src/
   mocks/fixtures.ts    gerador determinístico de dados de demonstração
   features/admin/      painel: Server Actions, gate de acesso, formulários
   lib/auth, lib/supabase  sessão, autorização e clientes Supabase
+  lib/roblox           cliente Open Cloud (só leitura) e conversão do perfil do jogo
+  lib/sync             sincronização jogo → banco (POST /api/sync)
   proxy.ts             renovação da sessão nas rotas /admin e /auth
 supabase/migrations    esquema, RLS e função de ranking (SQL versionado)
 supabase/seed.sql      temporada e atualizações iniciais (rascunho)
 tests/unit, tests/db, tests/e2e
-docs/                  ARCHITECTURE, DECISIONS, PROGRESS, ADMIN_SETUP
+docs/                  ARCHITECTURE, DECISIONS, PROGRESS, ADMIN_SETUP, ROBLOX_SETUP
 ```
 
 ## Editando conteúdo

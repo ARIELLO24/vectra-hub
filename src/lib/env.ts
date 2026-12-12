@@ -6,7 +6,7 @@ import { z } from "zod";
  * Nenhum segredo é exposto ao cliente: nada aqui usa o prefixo NEXT_PUBLIC_.
  */
 const serverEnvSchema = z.object({
-  VECTRA_DATA_SOURCE: z.enum(["mock", "opencloud"]).default("mock"),
+  VECTRA_DATA_SOURCE: z.enum(["mock", "supabase"]).default("mock"),
   VECTRA_MOCK_SCENARIO: z.enum(["normal", "empty", "error"]).default("normal"),
   /** Origem das atualizações: arquivo (src/content/updates.ts) ou tabela public.updates. */
   VECTRA_CONTENT_SOURCE: z.enum(["file", "supabase"]).default("file"),

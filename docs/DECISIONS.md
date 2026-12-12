@@ -44,3 +44,18 @@ Decisões do proprietário: banco **só local** por enquanto (nada remoto), logi
 26. **`generateStaticParams` com placeholder** quando não há atualização publicada. Com Cache Components, lista vazia quebra o build; o placeholder cai no `notFound()` (padrão da documentação do Next).
 27. **Tabelas `matches` e `achievements` adiadas.** O jogo não gera ID de partida nem tem catálogo de conquistas exportável; criar tabelas sem fonte de dados seria esqueleto vazio.
 28. **npm: não usar `npm install <pacote>` isolado neste projeto.** Duas vezes o npm (bug #4828) apagou do lockfile os bindings opcionais do rolldown, que o Vitest 5 usa. A correção que funcionou foi `rm -rf node_modules package-lock.json && npm install`. Para adicionar dependências, edite o `package.json` e regenere o lockfile, ou confira depois com `grep -c "node_modules/@rolldown/binding-" package-lock.json` (deve dar 16).
+
+## 2026-12-13 · Etapa 5 (integração Roblox)
+
+Decisões do proprietário: **ranking geral** (estatísticas vitalícias, como o jogo), **aceitar** que o Competitivo cubra só quem aparece nos rankings PvP/Bots, **endpoint protegido** para disparar a sincronização, e **iniciais** no lugar de avatar por enquanto.
+
+29. **Estatísticas sem temporada** (migração 4). O código do jogo mostra que partidas, vitórias, XP de ranking e pontos do Competitivo nunca zeram; só o passe zera (`EconomyRules.SyncSeason`). Guardar isso como "temporada" seria rotular dado vitalício como sazonal. A página de ranking trocou "Temporada 1" por "Ranking geral".
+30. **O site lê do banco, não do Open Cloud, durante as requisições.** A sincronização grava no banco; as páginas leem com o cliente anônimo e o RLS. Isso protege o orçamento de leitura do jogo, que o Open Cloud divide com os servidores, e permite busca e paginação além do top.
+31. **Endpoints e permissões conferidos na documentação oficial** (create.roblox.com/docs/cloud, 2026-12-13): ordered data store `.../scopes/global/entries?orderBy=value desc` (máx. 100 por página), entrada de data store `.../data-stores/{store}/entries/{id}` e usuário `/cloud/v2/users/{id}`, com cabeçalho `x-api-key`.
+32. **Ritmo próprio + retry só no recuperável.** Limite de requisições por minuto configurável (padrão 120). Novas tentativas com backoff exponencial e jitter em 429, 5xx e falha de rede; sem retry em 401/403 (chave errada não insiste); timeout de 10 s.
+33. **Gravação idempotente via função SQL** (`sync_upsert_players`, só `service_role`). Um lote inválido é desfeito inteiro. A lógica de banco fica testável no PGlite, e o cliente TypeScript vira uma chamada `rpc`.
+34. **O parser corrige incoerências em vez de descartar** (vitórias > partidas, headshots > abates, pico < pontos…). Uma inconsistência pequena do jogo não deve tirar o jogador do ranking, e o banco recusaria o lote inteiro.
+35. **Histórico em `players.recent_matches` (jsonb, até 10)**, no formato público do site. Registros com fila desconhecida são descartados, em vez de exibidos com um rótulo errado.
+36. **Segredo do endpoint comparado em tempo constante** (SHA-256 + `timingSafeEqual`). Trava em memória contra execuções simultâneas na mesma instância.
+37. **`revalidateTag("players", "max")` na rota de sincronização.** Escrevi `updateTag` primeiro, mas a documentação do Next diz que ele só existe em Server Actions; em Route Handlers o correto é `revalidateTag`.
+38. **Teste de mutação** nos pontos críticos: remover a correção de vitórias, aceitar retry em 4xx e desligar a deduplicação de IDs. Cada mutação derrubou o teste correspondente.

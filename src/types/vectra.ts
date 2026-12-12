@@ -60,8 +60,9 @@ export interface PublicPlayer {
   ranked: RankedStats;
   /** Últimas partidas, mais nova primeiro (o jogo guarda até 10). */
   history: MatchRecord[];
-  firstSeen: string;
-  lastSeen: string;
+  /** null quando o jogo não informa (ex.: perfis antigos). */
+  firstSeen: string | null;
+  lastSeen: string | null;
 }
 
 export interface LeaderboardEntry {
@@ -92,17 +93,19 @@ export interface LeaderboardPage {
   total: number;
   totalPages: number;
   query: string;
-  updatedAt: string;
+  /** Momento dos dados (geração das fixtures ou última sincronização); null antes da primeira. */
+  updatedAt: string | null;
 }
 
 export interface HubOverview {
   rankedPlayers: number;
   matchParticipations: number;
   totalKills: number;
-  updatedAt: string;
+  updatedAt: string | null;
 }
 
-export type DataSourceKind = "mock" | "opencloud";
+/** "mock": fixtures de demonstração. "supabase": dados do jogo sincronizados para o banco. */
+export type DataSourceKind = "mock" | "supabase";
 
 export interface DataSourceInfo {
   kind: DataSourceKind;

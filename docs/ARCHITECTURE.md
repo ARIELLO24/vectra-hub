@@ -10,7 +10,7 @@ DataStores do jogo  ──(etapa 5: Open Cloud, só servidor)──┐
   RankPvP_v1 / RankBots_v1                                 ▼
                                    VectraDataProvider (src/lib/data/provider.ts)
                                      ├─ MockProvider (fixtures determinísticas)  ← ativo
-                                     └─ OpenCloudProvider                        ← não implementado
+                                     └─ SupabaseProvider (dados sincronizados)   ← pronto, sem dados reais ainda
                                               │
                                    queries.ts ("use cache" + cacheLife)
                                               │
@@ -50,14 +50,15 @@ Migrações em `supabase/migrations/`, testadas localmente com PGlite (PostgreSQ
 | Tabela | Conteúdo | Quem escreve |
 |---|---|---|
 | `players` | id do Roblox, nome, @usuário, avatar, XP total | sincronização (`service_role`) |
-| `seasons` | temporadas (no máximo uma ativa) | sincronização / SQL |
-| `player_stats` | estatísticas por jogador × temporada × tipo (`pvp`, `bots`), pontos = XP de partida | sincronização |
-| `ranked_stats` | pontos do Competitivo por jogador × temporada | sincronização |
+| `seasons` | temporadas do passe (no máximo uma ativa); não separam estatísticas | SQL |
+| `player_stats` | estatísticas **vitalícias** por jogador × tipo (`pvp`, `bots`), pontos = XP de partida | sincronização |
+| `ranked_stats` | pontos do Competitivo por jogador (vitalício) | sincronização |
+| `sync_runs` | registro das execuções (só contagens) | sincronização |
 | `updates` | changelog com estado `draft`/`published` | admin, via `/admin` |
 | `admin_roles` | quem é admin (`auth.users`) | só o proprietário, via SQL |
 
 - **RLS:** os dados do jogo têm leitura pública e nenhuma escrita pelo site. Em `updates`, o público vê só as publicadas; o admin vê e edita tudo. Em `admin_roles`, cada usuário vê só a própria linha e ninguém escreve pelo site. A autorização usa `private.is_admin()` (`security definer`, `search_path` vazio, schema não exposto).
-- **Ranking:** `public.leaderboard(board, season, query, limit, offset)`, com `security invoker`. Faz ordenação estável, calcula a posição antes da busca, busca sem acento (`%`/`_` são texto literal) e limita a página a 100.
+- **Ranking geral:** `public.leaderboard(board, query, limit, offset)`, com `security invoker`. Faz ordenação estável, calcula a posição antes da busca, busca sem acento (`%`/`_` são texto literal) e limita a página a 100.
 - **Adiado de propósito** (sem fonte de dados hoje): `matches`/`match_participants`, porque o jogo não gera ID de partida nem registro global, e `achievements`. Entram na etapa 6.
 
 ## Painel administrativo (etapa 4)
@@ -75,20 +76,30 @@ Server Actions ──► requireAdmin() + Zod ──► Supabase (RLS confere de
 - `/updates` lê do arquivo (`VECTRA_CONTENT_SOURCE=file`, padrão) ou do banco (`supabase`). Se o banco falhar, aparece estado de erro; nunca há fallback silencioso para o arquivo.
 - Configuração passo a passo: [ADMIN_SETUP.md](ADMIN_SETUP.md).
 
-## Integração Roblox (etapa 5, planejada)
+## Integração Roblox (etapa 5)
+
+**Implementada; não testada contra o jogo real.** Guia de configuração: [ROBLOX_SETUP.md](ROBLOX_SETUP.md).
 
 Fatos verificados no repositório do jogo:
-
 - Place ID `112185920234035` (link público), Universe ID `10777901150` (APIs Open Cloud).
-- `PlayerProfiles_v1`, chave `u_{userId}`, valor `{ data = Profile, lock = ... }`.
-- `RankPvP_v1` e `RankBots_v1` (OrderedDataStore, chave por usuário, valor = pontos). O jogo lê o top 10 a cada 120 s.
-- **Não existe registro global de partidas.** O histórico fica dentro de cada perfil (`HISTORY_MAX = 10`). Uma página `/matches` global exigiria que o jogo publicasse partidas, o que é uma mudança no jogo que precisa de aprovação separada.
-- Não existe ranking ordenado para os pontos do Competitivo. Hoje esse ranking só pode ser montado lendo perfis.
+- `PlayerProfiles_v1`, chave `u_{userId}`, valor `{ data = Profile, lock }`.
+- `RankPvP_v1` e `RankBots_v1` são OrderedDataStores no escopo `global`, chave `u_{userId}`, valor = pontos.
+- **As estatísticas são vitalícias**: só o passe zera por temporada. Por decisão do proprietário, o site mostra o ranking geral.
+- Não há ranking ordenado do Competitivo nem registro global de partidas.
 
-Proposta, a confirmar na documentação oficial (https://create.roblox.com/docs/cloud) antes de implementar:
+Fluxo:
 
-1. Chave de API Open Cloud **somente leitura**, restrita aos DataStores do universe `10777901150`, guardada em variável de ambiente do servidor.
-2. Um job de sincronização (cron) lê os OrderedDataStores e os perfis dos jogadores ranqueados, valida com Zod, descarta campos privados e grava em PostgreSQL (Supabase) de forma idempotente (upsert por `roblox_user_id`).
-3. O site lê do banco, nunca do Roblox, durante uma requisição. Isso resolve limites de requisição, busca por nome e paginação além do top.
-4. Nome e avatar via APIs públicas de usuários e thumbnails do Roblox, com cache.
-5. O `OpenCloudProvider` (ou `DatabaseProvider`) implementa o mesmo `VectraDataProvider`. As páginas não mudam.
+```text
+agendador ──POST /api/sync (Bearer SYNC_SECRET)──► runSync
+  Open Cloud (x-api-key, só leitura, ritmo limitado, retry 429/5xx com backoff+jitter, timeout)
+    ├─ rankings RankPvP_v1 / RankBots_v1 (top N, paginado) ─► IDs únicos
+    ├─ PlayerProfiles_v1/u_{id} ─► profileToPayload (Zod; só campos públicos; corrige incoerências)
+    └─ /cloud/v2/users/{id} ─► nome e nome de exibição
+  ─► sync_upsert_players (service_role, idempotente, lotes de 50) ─► sync_runs
+  ─► revalidateTag("players") ─► SupabaseProvider (anon + RLS) ─► páginas
+```
+
+- **Isolamento de segredos:** a chave do Open Cloud, a `service_role` e o `SYNC_SECRET` existem só no servidor. A verificação do bundle do cliente confirma zero ocorrências.
+- **Falhas:** sem acesso aos rankings, a execução falha inteira (`failed`). Erro em um jogador não impede os outros (`partial`). Perfil irreconhecível é pulado (`skipped`).
+- **Mock × real:** `VECTRA_DATA_SOURCE` escolhe uma fonte. Não há fallback entre elas. Com dados reais, o aviso de demonstração some.
+- **Avatares:** iniciais por enquanto. O endpoint oficial de miniatura não está detalhado na documentação lida.

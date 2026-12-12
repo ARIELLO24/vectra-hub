@@ -31,27 +31,25 @@ describe("restrições do esquema", () => {
     await rejects(`insert into public.seasons (id, name, starts_at, ends_at) values ('t-1', 'X', '2027-02-01', '2027-04-01')`);
   });
 
-  it("player_stats: único por jogador + temporada + tipo, com números coerentes", async () => {
+  it("player_stats: único por jogador + tipo (estatísticas vitalícias), com números coerentes", async () => {
     const pid = `(select id from public.players where roblox_user_id = 1001)`;
-    await db.exec(`insert into public.player_stats (player_id, season_id, board, matches, wins) values (${pid}, 'T1', 'pvp', 10, 5)`);
-    await rejects(`insert into public.player_stats (player_id, season_id, board) values (${pid}, 'T1', 'pvp')`);
-    await rejects(`insert into public.player_stats (player_id, season_id, board, matches, wins) values (${pid}, 'T1', 'bots', 3, 4)`);
-    await rejects(`insert into public.player_stats (player_id, season_id, board, kills, headshots) values (${pid}, 'T1', 'bots', 1, 2)`);
-    await rejects(`insert into public.player_stats (player_id, season_id, board) values (${pid}, 'T1', 'ranked')`);
-    await rejects(`insert into public.player_stats (player_id, season_id, board, weapon_kills) values (${pid}, 'T1', 'bots', '[1]')`);
-    await rejects(`insert into public.player_stats (player_id, season_id, board) values (${pid}, 'T404', 'bots')`);
+    await db.exec(`insert into public.player_stats (player_id, board, matches, wins) values (${pid}, 'pvp', 10, 5)`);
+    await rejects(`insert into public.player_stats (player_id, board) values (${pid}, 'pvp')`);
+    await rejects(`insert into public.player_stats (player_id, board, matches, wins) values (${pid}, 'bots', 3, 4)`);
+    await rejects(`insert into public.player_stats (player_id, board, kills, headshots) values (${pid}, 'bots', 1, 2)`);
+    await rejects(`insert into public.player_stats (player_id, board) values (${pid}, 'ranked')`);
+    await rejects(`insert into public.player_stats (player_id, board, weapon_kills) values (${pid}, 'bots', '[1]')`);
   });
 
   it("ranked_stats: pico ≥ pontos e vitórias + derrotas ≤ partidas", async () => {
     const pid = `(select id from public.players where roblox_user_id = 1001)`;
-    await rejects(`insert into public.ranked_stats (player_id, season_id, points, peak) values (${pid}, 'T1', 50, 10)`);
-    await rejects(`insert into public.ranked_stats (player_id, season_id, matches, wins, losses) values (${pid}, 'T1', 2, 2, 1)`);
+    await rejects(`insert into public.ranked_stats (player_id, points, peak) values (${pid}, 50, 10)`);
+    await rejects(`insert into public.ranked_stats (player_id, matches, wins, losses) values (${pid}, 2, 2, 1)`);
   });
 
-  it("temporada com estatísticas não pode ser apagada; jogador apagado leva as estatísticas", async () => {
-    await rejects(`delete from public.seasons where id = 'T1'`);
+  it("jogador apagado leva as estatísticas", async () => {
     await db.exec(`insert into public.players (roblox_user_id, display_name, username) values (3003, 'Temp', 'temp03')`);
-    await db.exec(`insert into public.player_stats (player_id, season_id, board) select id, 'T1', 'bots' from public.players where roblox_user_id = 3003`);
+    await db.exec(`insert into public.player_stats (player_id, board) select id, 'bots' from public.players where roblox_user_id = 3003`);
     await db.exec(`delete from public.players where roblox_user_id = 3003`);
     const left = await db.query(`select count(*)::int as n from public.player_stats s left join public.players p on p.id = s.player_id where p.id is null`);
     expect(left.rows[0]).toEqual({ n: 0 });

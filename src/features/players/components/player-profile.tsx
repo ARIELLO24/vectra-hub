@@ -1,9 +1,10 @@
 import { PlayerAvatar } from "@/components/vectra/player-avatar";
 import { RankBadge } from "@/components/vectra/rank-badge";
-import { levelFromXp, MAX_LEVEL, mapName, queueName, rankFromPoints, weaponName } from "@/lib/game/rules";
-import { formatDate, formatDateShort, formatDecimal, formatInt, formatPercent } from "@/lib/format";
-import type { MatchRecord, PublicPlayer, StatBlock } from "@/types/vectra";
+import { levelFromXp, MAX_LEVEL, rankFromPoints, weaponName } from "@/lib/game/rules";
+import { formatDate, formatDecimal, formatInt, formatPercent } from "@/lib/format";
+import type { PublicPlayer, StatBlock } from "@/types/vectra";
 import { combineBlocks, derivedStats, topWeapons } from "../derived";
+import { MatchHistory } from "./match-history";
 
 interface Props {
   player: PublicPlayer;
@@ -194,55 +195,6 @@ function WeaponBreakdown({ block }: { block: StatBlock }) {
               <div aria-hidden="true" className="mt-2 h-1 bg-surface-2">
                 <div className="h-full bg-fg-muted" style={{ width: `${Math.max(4, Math.round((w.kills / max) * 100))}%` }} />
               </div>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
-  );
-}
-
-const RESULT_LABEL: Record<MatchRecord["result"], string> = { win: "Vitória", loss: "Derrota", none: "Sem vencedor" };
-const RESULT_CLS: Record<MatchRecord["result"], string> = { win: "text-win", loss: "text-loss", none: "text-fg-muted" };
-
-function MatchHistory({ history }: { history: MatchRecord[] }) {
-  return (
-    <section aria-labelledby="partidas">
-      <SubHeading id="partidas" eyebrow={history.length > 0 ? `Últimas ${history.length}` : "Histórico"} title="Partidas recentes" />
-      {history.length === 0 ? (
-        <p className="py-6 text-fg-muted">Nenhuma partida no histórico.</p>
-      ) : (
-        <ol className="divide-y divide-line">
-          {history.map((match) => (
-            <li
-              key={match.playedAt}
-              className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-x-4 gap-y-1 py-4 sm:grid-cols-[6.5rem_1fr_6rem_auto]"
-            >
-              <span className={`font-semibold uppercase tracking-wide ${RESULT_CLS[match.result]}`}>
-                {RESULT_LABEL[match.result]}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">
-                  {queueName(match.queue)}
-                  {match.vsBots ? <span className="ml-2 font-mono text-xs font-normal text-fg-subtle">com bots</span> : null}
-                </span>
-                <span className="block font-mono text-xs text-fg-subtle">
-                  {mapName(match.map)} · {formatDateShort(match.playedAt)}
-                </span>
-              </span>
-              <span className="hidden text-right font-mono text-sm tabular-nums text-fg-muted sm:block">
-                {match.score[0]}–{match.score[1]}
-              </span>
-              <span className="text-right font-mono text-sm tabular-nums">
-                {match.kills}/{match.deaths}
-                {match.mvp ? <span className="ml-2 text-xs text-accent">MVP</span> : null}
-                {match.rankDelta !== null ? (
-                  <span className={`block text-xs ${match.rankDelta >= 0 ? "text-win" : "text-loss"}`}>
-                    {match.rankDelta >= 0 ? "+" : "−"}
-                    {Math.abs(match.rankDelta)} pts
-                  </span>
-                ) : null}
-              </span>
             </li>
           ))}
         </ol>

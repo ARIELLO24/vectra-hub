@@ -138,3 +138,7 @@ Não houve teste com um leitor de tela de verdade (NVDA/Narrador): o agente não
 ## Portfólio
 
 O [estudo de caso](portfolio/README.md) inclui o diagrama de produção, decisões técnicas, resultados registrados e créditos de IA. O Playwright com Chromium abriu e capturou home, ranking, um perfil acessível pelo ranking e o login administrativo em desktop e celular no site publicado. O conteúdo autenticado do painel ainda precisa de capturas com sessão de administrador. A próxima decisão do proprietário é a visibilidade do repositório.
+
+## Histórico de partidas por jogador
+
+O perfil permite filtrar as partidas recentes por presença de bots e abrir cada entrada para ver placar e estatísticas individuais. A fonte continua sendo o histórico público sincronizado do perfil do Roblox, limitado às dez últimas partidas. Um histórico global precisa de um registro próprio no jogo com ID por partida e participantes.

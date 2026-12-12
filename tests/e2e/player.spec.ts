@@ -26,6 +26,28 @@ test.describe("perfil", () => {
     expect(robots.every((content) => content?.includes("noindex"))).toBe(true);
   });
 
+  test("consulta detalhes e filtra o histórico de partidas", async ({ page }) => {
+    await page.goto("/leaderboard");
+    await page.locator("table tbody tr").first().getByRole("link").click();
+    const history = page.getByRole("region", { name: "Partidas recentes" });
+    const firstMatch = history.locator("details").first();
+    await expect(firstMatch.locator("summary")).toContainText("Placar");
+    await firstMatch.locator("summary").click();
+    await expect(firstMatch.getByText("Headshots")).toBeVisible();
+
+    const matches = history.locator("summary");
+    const total = await matches.count();
+    const withBots = await matches.filter({ hasText: "com bots" }).count();
+    const filter = history.getByLabel("Tipo de partida");
+    await filter.selectOption("bots");
+    await expect(matches).toHaveCount(withBots);
+    await filter.selectOption("pvp");
+    await expect(matches).toHaveCount(total - withBots);
+    await filter.selectOption("all");
+    await expect(matches).toHaveCount(total);
+    await expectNoHorizontalOverflow(page);
+  });
+
   test("id desconhecido mostra 'não encontrado'", async ({ page }) => {
     await page.goto("/players/123");
     await expect(page.getByRole("heading", { name: "Jogador não encontrado" })).toBeVisible();

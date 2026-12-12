@@ -7,11 +7,22 @@
 | 1. Fundação | concluída |
 | 2. MVP com dados de demonstração | concluída |
 | 3. (roadmap do harness: MVP de páginas) | concluída junto com a 2 |
-| 4. Backend: migrações, consultas, admin, testes | **concluída localmente.** Nada aplicado em banco remoto |
+| 4. Backend: migrações, consultas, admin, testes | concluída; **migrações aplicadas no Supabase** (projeto VECTRA, 2026-12-12) |
 | 5. Integração Roblox | **implementada e testada com respostas simuladas.** Não testada com o jogo real (o harness exige teste autorizado com a fonte real para concluir) |
 
 - Repositório: https://github.com/ARIELLO24/vectra-hub (**privado**). Commit inicial `71fe47d`, autorizado pelo proprietário.
 - **Sem deploy.** O site não está publicado em lugar nenhum.
+
+## Supabase (projeto VECTRA, `pbivhqrxkdkalihjxprm`, us-west-2, PostgreSQL 17)
+
+- 2026-12-12: com autorização do proprietário, as 4 migrações foram aplicadas via Supabase CLI (`db push --remote`), depois de uma simulação (`--dry-run`). `migration list` mostra as 4 iguais no local e no remoto.
+- Conferido no banco real, só com consultas de leitura (`--read-only`): 7 tabelas, todas com RLS; 9 políticas; `leaderboard()` antiga removida; `sync_upsert_players` executável só por `service_role` (não por `anon` nem `authenticated`); `anon` sem acesso a `admin_roles` e `sync_runs`; `authenticated` sem `update` em `players`.
+- `supabase db advisors --level info`: 0 avisos de nível warn/error; 5 itens informativos. `sync_runs` sem política é intencional (só `service_role`). FK `updates.created_by` sem índice: irrelevante no volume atual. 3 índices "não usados": banco vazio.
+- 2026-12-12, com autorização: `supabase/seed.sql` aplicado. Temporada T1 ativa; as 4 atualizações estão como **rascunho**.
+- `.env.local` (fora do Git) criado com a URL e a publishable key; `VECTRA_CONTENT_SOURCE=file` e `VECTRA_DATA_SOURCE=mock` até haver conteúdo publicado e jogadores sincronizados.
+- Build com essas variáveis: `/admin` redireciona para `/admin/login`, que mostra o formulário; `/api/sync` responde `not_configured` (sem chave do Roblox).
+- Teste real de acesso como visitante (API REST com a publishable key): rascunhos invisíveis (`[]`); temporadas, `leaderboard()` e `hub_overview()` legíveis; leitura de `admin_roles`, gravação em `updates` e chamada de `sync_upsert_players` **bloqueadas** (HTTP 401, `42501 permission denied`).
+- **Ainda não feito:** usuário admin, configuração do e-mail de login (URL de redirecionamento e template), chave do Roblox, `service_role` no servidor e qualquer dado de jogador.
 
 ## Etapa 5: o que foi feito
 
@@ -53,8 +64,7 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 ### O que NÃO foi verificado
 
 - **Nada rodou contra o Roblox real.** O Open Cloud foi testado com um `fetch` simulado no formato da documentação. O formato real das respostas, os nomes exatos das permissões no painel e o comportamento de limite só vão se confirmar no primeiro teste autorizado.
-- **Nada rodou contra um Supabase real.** O login por e-mail, o `verifyOtp`, os cookies de sessão e as Server Actions com usuário logado não foram exercitados de ponta a ponta. Sem projeto Supabase, os E2E cobrem só o estado "não configurado".
-- Diferenças entre o PostgreSQL 19 (PGlite) e a versão do Supabase só aparecem na primeira aplicação real.
+- **O site ainda não usou o Supabase real.** O esquema foi aplicado e conferido, mas o login por e-mail, o `verifyOtp`, os cookies de sessão e as Server Actions com usuário logado não foram exercitados de ponta a ponta. Sem projeto Supabase, os E2E cobrem só o estado "não configurado".
 - Lighthouse e leitor de tela continuam não medidos.
 
 ## Limitações conhecidas
@@ -71,7 +81,7 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 
 ## Próximos passos
 
-1. **Proprietário:** criar o projeto Supabase e autorizar as 4 migrações ([ADMIN_SETUP.md](ADMIN_SETUP.md)); criar a API key só leitura do Open Cloud ([ROBLOX_SETUP.md](ROBLOX_SETUP.md)); guardar tudo em `.env.local`.
+1. **Proprietário:** criar o usuário admin e configurar o e-mail de login ([ADMIN_SETUP.md](ADMIN_SETUP.md)); criar a API key só leitura do Open Cloud ([ROBLOX_SETUP.md](ROBLOX_SETUP.md)).
 2. **Primeiro teste real, com autorização:** sincronizar com `SYNC_TOP_PER_BOARD=5`, comparar 2 ou 3 jogadores com o que aparece no jogo e registrar o resultado aqui. Só então a etapa 5 conta como concluída.
 3. **Etapa 6:** histórico global e temporadas. Ambos dependem de mudanças no jogo, com aprovação separada.
 4. Revisar os textos de `/updates`, decidir a visibilidade do repositório e escolher onde publicar o site (e o agendador da sincronização).

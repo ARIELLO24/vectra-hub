@@ -26,7 +26,10 @@
 - Usuário criado pelo proprietário (Auto Confirm) e, com autorização, registrado em `admin_roles` (1 usuário, função `admin`).
 - **2026-12-12: login testado de ponta a ponta pelo proprietário, com Supabase real.** Pediu o link em `/admin/login`, recebeu o e-mail padrão, entrou no painel e viu os 4 rascunhos.
 - Variáveis do Supabase renomeadas para `SUPABASE_URL`/`SUPABASE_PUBLISHABLE_KEY`, lidas no servidor em tempo de execução (antes eram `NEXT_PUBLIC_*` e ficavam presas no build). Com isso, os E2E rodam com o Supabase vazio e continuam cobrindo o estado "não configurado" mesmo com o `.env.local` presente.
-- **Ainda não feito:** publicar/editar pelo painel (criar, editar e publicar ainda não foram exercitados com usuário real), chave do Roblox, `service_role` no servidor e qualquer dado de jogador.
+- **2026-12-12: o proprietário publicou as 4 atualizações pelo painel** (Server Action `setUpdateStatus` com usuário real). `.env.local` passou a usar `VECTRA_CONTENT_SOURCE=supabase`; depois do rebuild, `/updates`, a home e as páginas de detalhe mostram o conteúdo do banco, e um slug inexistente mostra "Página não encontrada".
+- Observação de operação: ao trocar de build, **pare o servidor antigo de verdade** (no Windows, encerrar o `npx` pode deixar o processo `node` vivo na porta). Um servidor antigo esquecido regenerou `/updates` com a fonte antiga, e o servidor novo entregou essa cópia uma vez como `STALE` antes de se corrigir. Não era bug de código.
+- Datas: `published_at` é gravado no clique em "Publicar". Por decisão do proprietário, as 4 atualizações iniciais voltaram às datas originais (11/12, 11/12, 10/12 e 30/11/2026, meio-dia UTC), com um `update` único no banco feito com autorização. Conferido em `/updates`, na home e no detalhe depois da revalidação (~10–20 s). As próximas publicações usam a data do clique; um campo de data no formulário fica como melhoria opcional.
+- **Ainda não feito:** criar e editar pelo painel com usuário real (publicar já foi), chave do Roblox, `service_role` no servidor e qualquer dado de jogador.
 
 ## Etapa 5: o que foi feito
 
@@ -68,7 +71,7 @@ Testes de mutação: etapa 4 (RLS e desempate) e etapa 5 (correção de vitória
 ### O que NÃO foi verificado
 
 - **Nada rodou contra o Roblox real.** O Open Cloud foi testado com um `fetch` simulado no formato da documentação. O formato real das respostas, os nomes exatos das permissões no painel e o comportamento de limite só vão se confirmar no primeiro teste autorizado.
-- **Server Actions do painel com usuário real** (criar, editar, publicar, remover) ainda não foram exercitadas; o login e a leitura dos rascunhos já foram. Os E2E automatizados cobrem só o estado "não configurado" (não enviam e-mails reais).
+- **Server Actions do painel com usuário real:** login, leitura e publicação testados pelo proprietário; criar, editar e remover ainda não. Os E2E automatizados cobrem só o estado "não configurado" (não enviam e-mails reais).
 - Lighthouse e leitor de tela continuam não medidos.
 
 ## Limitações conhecidas

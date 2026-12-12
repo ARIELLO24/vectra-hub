@@ -20,7 +20,8 @@
 - Fontes em produção: `VECTRA_DATA_SOURCE=supabase`, `VECTRA_CONTENT_SOURCE=supabase`, `SYNC_TOP_PER_BOARD=50`.
 - Sincronização automática: Vercel Cron (`vercel.json`), **1×/dia às 09:00 UTC** (06:00 em Brasília; o plano Hobby tem tolerância de até 59 min). O GET exige `Authorization: Bearer <CRON_SECRET>`, enviado pela própria Vercel.
 - Verificação no ar (de fora, como visitante): 8 rotas respondem; dados reais sem aviso de demonstração; atualizações com as datas certas; login aparece; cabeçalhos de segurança + HSTS; `/api/sync` sem senha → 401 (POST e GET). Busca dos **valores reais** das 3 chaves secretas em 15 arquivos JS entregues ao navegador: **nenhum encontrado**.
-- **Pendente:** liberar `https://vectra-hub.vercel.app/auth/confirm` nas Redirect URLs do Supabase (e a Site URL), senão o login por e-mail não funciona no site publicado.
+- Supabase Auth ajustado (2026-12-12): Site URL `https://vectra-hub.vercel.app`; Redirect URLs `https://vectra-hub.vercel.app/auth/confirm` e `http://localhost:3000/auth/confirm`. Conferido recarregando o painel.
+- **2026-12-12: login no painel testado de ponta a ponta no site publicado pelo proprietário** (e-mail padrão → `/auth/confirm` → `/admin` com as atualizações).
 
 ## Supabase (projeto VECTRA, `pbivhqrxkdkalihjxprm`, us-west-2, PostgreSQL 17)
 

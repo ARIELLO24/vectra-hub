@@ -21,7 +21,7 @@ O painel usa login por link enviado por e-mail e verifica a permissão de admini
 
 A validação registrada na etapa 7 incluiu 139 testes unitários e de banco com Vitest e PGlite, 83 testes E2E com Playwright, lint e checagem de tipos. A etapa também registrou auditorias Lighthouse em celular. [Resultados registrados](../PROGRESS.md)
 
-A sincronização roda uma vez por dia e traz até 50 entradas por ranking. O Competitivo depende dos jogadores presentes nos rankings de bots ou PvP. Os avatares usam iniciais. O histórico global de partidas, as temporadas e as conquistas dependem de mudanças no jogo.
+A sincronização roda uma vez por dia e traz até 50 entradas por ranking. O Competitivo depende dos jogadores presentes nos rankings de bots ou PvP. Os avatares usam iniciais. O histórico global de partidas está no ar, mas só recebe registros depois que a versão do jogo que grava cada partida for publicada. As temporadas e as conquistas dependem de mudanças no jogo.
 
 ## Uso de IA e revisão humana
 

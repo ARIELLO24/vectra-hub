@@ -45,13 +45,13 @@ Veja `.env.example`. Principais variáveis:
 - `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` (só servidor, lidas em tempo de execução): ativam o banco e o `/admin`. Vazias, o painel mostra "não configurado". Passo a passo em [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md).
 - `VECTRA_CONTENT_SOURCE`: `file` (padrão) ou `supabase`, para as atualizações.
 
-Segredos (como a futura chave Open Cloud) ficam **só** em `.env.local` ou nas variáveis do servidor de deploy, sem prefixo `NEXT_PUBLIC_`.
+Segredos (como a chave do Roblox Open Cloud) ficam **só** em `.env.local` ou nas variáveis do servidor de deploy, sem prefixo `NEXT_PUBLIC_`.
 
 ## Estrutura
 
 ```text
 src/
-  app/                 rotas (/, /leaderboard, /players/[id], /updates, /api/*)
+  app/                 rotas (/, /leaderboard, /players/[id], /matches, /updates, /api/*)
   components/ui/       primitivos (botões, estados, títulos)
   components/vectra/   identidade (header, footer, avatar, elo, aviso de demo)
   features/            lógica e componentes por domínio (leaderboard, players, updates, home)
@@ -83,7 +83,8 @@ docs/                  ARCHITECTURE, DECISIONS, PROGRESS, ADMIN_SETUP, ROBLOX_SE
 - Os avatares aparecem como iniciais.
 - A sincronização traz os 50 primeiros de cada ranking, uma vez por dia (limite do plano gratuito da Vercel).
 - A chave do Roblox Open Cloud vence em 11/01/2027 e precisa ser renovada antes disso ([docs/ROBLOX_SETUP.md](docs/ROBLOX_SETUP.md)).
-- Ainda não há histórico global de partidas, temporadas nem conquistas (dependem de mudanças no jogo).
+- O histórico global de partidas (`/matches`) está no ar, mas vazio: os registros começam quando for publicada a versão do jogo que grava cada partida, que ainda precisa ser testada numa partida real.
+- Ainda não há temporadas nem conquistas (dependem de mudanças no jogo).
 
 Lista completa em [docs/PROGRESS.md](docs/PROGRESS.md#limitações-conhecidas).
 
